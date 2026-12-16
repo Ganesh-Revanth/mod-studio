@@ -5631,9 +5631,9 @@ var require_on_finished = __commonJS({
   }
 });
 
-// node_modules/type-is/node_modules/content-type/dist/index.js
+// node_modules/content-type/dist/index.js
 var require_dist = __commonJS({
-  "node_modules/type-is/node_modules/content-type/dist/index.js"(exports2) {
+  "node_modules/content-type/dist/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.format = format;
@@ -15430,151 +15430,12 @@ var require_type_is = __commonJS({
   }
 });
 
-// node_modules/body-parser/node_modules/content-type/dist/index.js
-var require_dist2 = __commonJS({
-  "node_modules/body-parser/node_modules/content-type/dist/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.format = format;
-    exports2.parse = parse;
-    var TEXT_REGEXP = /^[\u0009\u0020-\u007e\u0080-\u00ff]*$/;
-    var TOKEN_REGEXP = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
-    var QUOTE_REGEXP = /[\\"]/g;
-    var TYPE_REGEXP = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+\/[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
-    var NullObject = /* @__PURE__ */ (() => {
-      const C = function() {
-      };
-      C.prototype = /* @__PURE__ */ Object.create(null);
-      return C;
-    })();
-    function format(obj) {
-      const { type, parameters } = obj;
-      if (!type || !TYPE_REGEXP.test(type)) {
-        throw new TypeError(`Invalid type: ${type}`);
-      }
-      let result = type;
-      if (parameters) {
-        for (const param of Object.keys(parameters)) {
-          if (!TOKEN_REGEXP.test(param)) {
-            throw new TypeError(`Invalid parameter name: ${param}`);
-          }
-          result += `; ${param}=${qstring(parameters[param])}`;
-        }
-      }
-      return result;
-    }
-    function parse(header, options) {
-      const stopChar = options?.comma === true ? COMMA : 65536;
-      const len = header.length;
-      let index = skipOWS(header, options?.start ?? 0, len);
-      const valueStart = index;
-      index = skipValue(header, index, len, stopChar);
-      const valueEnd = trailingOWS(header, valueStart, index);
-      const type = header.slice(valueStart, valueEnd).toLowerCase();
-      if (options?.parameters === false) {
-        return { type, index, parameters: new NullObject() };
-      }
-      return parseParameters(header, type, index, len, stopChar);
-    }
-    var SP = 32;
-    var HTAB = 9;
-    var SEMI = 59;
-    var EQ = 61;
-    var DQUOTE = 34;
-    var BSLASH = 92;
-    var COMMA = 44;
-    function parseParameters(header, type, index, len, stopChar) {
-      const parameters = new NullObject();
-      parameter: while (index < len) {
-        if (header.charCodeAt(index) === stopChar)
-          break;
-        index = skipOWS(header, index + 1, len);
-        const keyStart = index;
-        while (index < len) {
-          const code = header.charCodeAt(index);
-          if (code === stopChar)
-            break parameter;
-          if (code === SEMI)
-            continue parameter;
-          if (code === EQ) {
-            const keyEnd = trailingOWS(header, keyStart, index);
-            const key = header.slice(keyStart, keyEnd).toLowerCase();
-            index = skipOWS(header, index + 1, len);
-            if (index < len && header.charCodeAt(index) === DQUOTE) {
-              index++;
-              let value = "";
-              while (index < len) {
-                const code2 = header.charCodeAt(index++);
-                if (code2 === DQUOTE) {
-                  index = skipValue(header, index, len, stopChar);
-                  if (parameters[key] === void 0)
-                    parameters[key] = value;
-                  break;
-                }
-                if (code2 === BSLASH && index < len) {
-                  value += header[index++];
-                  continue;
-                }
-                value += String.fromCharCode(code2);
-              }
-              continue parameter;
-            }
-            const valueStart = index;
-            index = skipValue(header, index, len, stopChar);
-            if (parameters[key] === void 0) {
-              const valueEnd = trailingOWS(header, valueStart, index);
-              parameters[key] = header.slice(valueStart, valueEnd);
-            }
-            continue parameter;
-          }
-          index++;
-        }
-      }
-      return { type, index, parameters };
-    }
-    function skipValue(str, index, len, stopChar) {
-      while (index < len) {
-        const code = str.charCodeAt(index);
-        if (code === SEMI || code === stopChar)
-          break;
-        index++;
-      }
-      return index;
-    }
-    function skipOWS(header, index, len) {
-      while (index < len) {
-        const char = header.charCodeAt(index);
-        if (char !== SP && char !== HTAB)
-          break;
-        index++;
-      }
-      return index;
-    }
-    function trailingOWS(header, start, end) {
-      while (end > start) {
-        const char = header.charCodeAt(end - 1);
-        if (char !== SP && char !== HTAB)
-          break;
-        end--;
-      }
-      return end;
-    }
-    function qstring(str) {
-      if (TOKEN_REGEXP.test(str))
-        return str;
-      if (TEXT_REGEXP.test(str))
-        return `"${str.replace(QUOTE_REGEXP, "\\$&")}"`;
-      throw new TypeError(`Invalid parameter value: ${str}`);
-    }
-  }
-});
-
 // node_modules/body-parser/lib/utils.js
 var require_utils = __commonJS({
   "node_modules/body-parser/lib/utils.js"(exports2, module2) {
     "use strict";
     var bytes = require_bytes();
-    var contentType = require_dist2();
+    var contentType = require_dist();
     var typeis = require_type_is();
     module2.exports = {
       getCharset,
@@ -17592,6 +17453,17 @@ var require_utils2 = __commonJS({
     var setMaxIndex = function setMaxIndex2(obj, maxIndex) {
       overflowChannel.set(obj, maxIndex);
     };
+    var conflictChannel = getSideChannel();
+    var markConflict = function markConflict2(obj, maxIndex) {
+      conflictChannel.set(obj, maxIndex);
+      return obj;
+    };
+    var isConflict = function isConflict2(obj) {
+      return conflictChannel.has(obj);
+    };
+    var getConflictIndex = function getConflictIndex2(obj) {
+      return conflictChannel.get(obj);
+    };
     var hexTable = (function() {
       var array = [];
       for (var i = 0; i < 256; ++i) {
@@ -17635,6 +17507,27 @@ var require_utils2 = __commonJS({
         obj[key] = value;
       }
     };
+    var maxNumericIndex = function maxNumericIndex2(obj, min) {
+      var max = min;
+      var keys = Object.keys(obj);
+      for (var i = 0; i < keys.length; ++i) {
+        var num = parseInt(keys[i], 10);
+        if (String(num) === keys[i] && num > max) {
+          max = num;
+        }
+      }
+      return max;
+    };
+    var limitedPair = function limitedPair2(first, second, options) {
+      var pair = [first, second];
+      if (options && typeof options.arrayLimit === "number" && pair.length > options.arrayLimit) {
+        if (options.throwOnLimitExceeded) {
+          throw new RangeError("Array limit exceeded. Only " + options.arrayLimit + " element" + (options.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
+        }
+        return markOverflow(arrayToObject(pair, options), 1);
+      }
+      return pair;
+    };
     var merge = function merge2(target, source, options) {
       if (!source) {
         return target;
@@ -17654,13 +17547,21 @@ var require_utils2 = __commonJS({
             var newIndex = getMaxIndex(target) + 1;
             target[newIndex] = source;
             setMaxIndex(target, newIndex);
+          } else if (options && options.strictMerge && isConflict(target)) {
+            var nextConflict = getConflictIndex(target) + 1;
+            if (options.throwOnLimitExceeded && typeof options.arrayLimit === "number" && nextConflict >= options.arrayLimit) {
+              throw new RangeError("Array limit exceeded. Only " + options.arrayLimit + " element" + (options.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
+            }
+            target[nextConflict] = source;
+            markConflict(target, nextConflict);
           } else if (options && options.strictMerge) {
-            return [target, source];
+            var conflict = limitedPair(target, source, options);
+            return isArray(conflict) ? markConflict(conflict, 1) : conflict;
           } else if (options && (options.plainObjects || options.allowPrototypes) || !has.call(Object.prototype, source)) {
             target[source] = true;
           }
         } else {
-          return [target, source];
+          return limitedPair(target, source, options);
         }
         return target;
       }
@@ -17686,6 +17587,9 @@ var require_utils2 = __commonJS({
       var mergeTarget = target;
       if (isArray(target) && !isArray(source)) {
         mergeTarget = arrayToObject(target, options);
+        if (isConflict(target)) {
+          markConflict(mergeTarget, target.length - 1);
+        }
       }
       if (isArray(target) && isArray(source)) {
         source.forEach(function(item, i) {
@@ -17716,12 +17620,18 @@ var require_utils2 = __commonJS({
           setProperty(acc, key, value);
         }
         if (isOverflow(source) && !isOverflow(acc)) {
-          markOverflow(acc, getMaxIndex(source));
+          markOverflow(acc, maxNumericIndex(acc, getMaxIndex(source)));
         }
         if (isOverflow(acc)) {
           var keyNum = parseInt(key, 10);
           if (String(keyNum) === key && keyNum >= 0 && keyNum > getMaxIndex(acc)) {
             setMaxIndex(acc, keyNum);
+          }
+        }
+        if (isConflict(acc)) {
+          var conflictKey = parseInt(key, 10);
+          if (String(conflictKey) === key && conflictKey > getConflictIndex(acc)) {
+            markConflict(acc, conflictKey);
           }
         }
         return acc;
@@ -17734,6 +17644,9 @@ var require_utils2 = __commonJS({
       }, target);
     };
     var decode = function(str, defaultDecoder, charset) {
+      if (typeof str === "string" && str.indexOf("%") === -1) {
+        return str.indexOf("+") === -1 ? str : str.replace(/\+/g, " ");
+      }
       var strWithoutPlus = str.replace(/\+/g, " ");
       if (charset === "iso-8859-1") {
         return strWithoutPlus.replace(/%[0-9a-f]{2}/gi, unescape);
@@ -17744,6 +17657,52 @@ var require_utils2 = __commonJS({
         return strWithoutPlus;
       }
     };
+    var hasToPrimitive = typeof Symbol === "function" && typeof Symbol.toPrimitive === "symbol";
+    var arrayJoin = Array.prototype.join;
+    var arrayToString = Array.prototype.toString;
+    var objectToString = Object.prototype.toString;
+    var toCoercible = function toCoercible2(value, joining) {
+      if (!value || typeof value !== "object" && typeof value !== "function") {
+        return value;
+      }
+      if (hasToPrimitive && value[Symbol.toPrimitive] != null) {
+        return value;
+      }
+      if (isArray(value) && value.toString === arrayToString && value.join === arrayJoin) {
+        var ancestors = joining || getSideChannel();
+        if (ancestors.has(value)) {
+          return "";
+        }
+        ancestors.set(value, true);
+        var copy;
+        for (var i = 0; i < value.length; i += 1) {
+          var item = value[i];
+          var coerced = toCoercible2(item, ancestors);
+          if (!copy && coerced !== item) {
+            copy = [];
+            for (var j = 0; j < i; j += 1) {
+              copy[j] = value[j];
+            }
+          }
+          if (copy) {
+            copy[i] = coerced;
+          }
+        }
+        ancestors["delete"](value);
+        return copy || value;
+      }
+      if (typeof value.toString === "function") {
+        return value;
+      }
+      var valueOf = value.valueOf;
+      if (typeof valueOf === "function") {
+        var primitive = valueOf.call(value);
+        if (!primitive || typeof primitive !== "object" && typeof primitive !== "function") {
+          return String(primitive);
+        }
+      }
+      return objectToString.call(value);
+    };
     var limit = 1024;
     var encode = function encode2(str, defaultEncoder, charset, kind, format) {
       if (str.length === 0) {
@@ -17753,12 +17712,12 @@ var require_utils2 = __commonJS({
       if (typeof str === "symbol") {
         string = Symbol.prototype.toString.call(str);
       } else if (typeof str !== "string") {
-        string = String(str);
+        string = String(toCoercible(str));
       }
       if (charset === "iso-8859-1") {
         return escape(string).replace(/%u[0-9a-f]{4}/gi, function($0) {
           return "%26%23" + parseInt($0.slice(2), 16) + "%3B";
-        });
+        }).replace(/\+/g, "%2B");
       }
       var out = "";
       for (var j = 0; j < string.length; j += limit) {
@@ -17870,7 +17829,8 @@ var require_utils2 = __commonJS({
       isRegExp,
       markOverflow,
       maybeMap,
-      merge
+      merge,
+      toCoercible
     };
   }
 });
@@ -17985,17 +17945,17 @@ var require_stringify = __commonJS({
       if (generateArrayPrefix === "comma" && isArray(obj)) {
         if (encodeValuesOnly && encoder) {
           obj = utils.maybeMap(obj, function(v) {
-            return v == null ? v : encoder(v);
+            return v == null ? v : encoder(v, defaults.encoder, charset, "value", format);
           });
         }
-        objKeys = [{ value: obj.length > 0 ? obj.join(",") || null : void 0 }];
+        objKeys = [{ value: obj.length > 0 ? utils.toCoercible(obj).join(",") || null : void 0 }];
       } else if (isArray(filter)) {
         objKeys = filter;
       } else {
         var keys = Object.keys(obj);
         objKeys = sort ? keys.sort(sort) : keys;
       }
-      var encodedPrefix = encodeDotInKeys ? String(prefix).replace(/\./g, "%2E") : String(prefix);
+      var encodedPrefix = String(prefix);
       var adjustedPrefix = commaRoundTrip && isArray(obj) && obj.length === 1 ? encodedPrefix + "[]" : encodedPrefix;
       if (allowEmptyArrays && isArray(obj) && obj.length === 0 && Object.keys(obj).length === 0) {
         return adjustedPrefix + "[]";
@@ -18066,7 +18026,7 @@ var require_stringify = __commonJS({
         filter = opts.filter;
       }
       var arrayFormat;
-      if (opts.arrayFormat in arrayPrefixGenerators) {
+      if (has.call(arrayPrefixGenerators, opts.arrayFormat)) {
         arrayFormat = opts.arrayFormat;
       } else if ("indices" in opts) {
         arrayFormat = opts.indices ? "indices" : "repeat";
@@ -18176,9 +18136,53 @@ var require_stringify = __commonJS({
 var require_parse = __commonJS({
   "node_modules/qs/lib/parse.js"(exports2, module2) {
     "use strict";
+    var getSideChannel = require_side_channel();
     var utils = require_utils2();
     var has = Object.prototype.hasOwnProperty;
     var isArray = Array.isArray;
+    var getPrototypeOf = Object.getPrototypeOf;
+    var isPlainContainer = function isPlainContainer2(value) {
+      if (!value || typeof value !== "object") {
+        return false;
+      }
+      if (isArray(value)) {
+        return true;
+      }
+      var proto = getPrototypeOf(value);
+      return proto === Object.prototype || proto === null;
+    };
+    var emptyCopyOf = function emptyCopyOf2(value) {
+      if (isArray(value)) {
+        var arr = [];
+        arr.length = value.length;
+        return arr;
+      }
+      return getPrototypeOf(value) === null ? { __proto__: null } : {};
+    };
+    var copyInput = function copyInput2(input) {
+      var copies = getSideChannel();
+      var result = {};
+      var queue = [{ source: input, target: result }];
+      for (var i = 0; i < queue.length; ++i) {
+        var source = queue[i].source;
+        var target = queue[i].target;
+        var keys = Object.keys(source);
+        for (var j = 0; j < keys.length; ++j) {
+          var value = source[keys[j]];
+          if (isPlainContainer(value)) {
+            if (!copies.has(value)) {
+              var copy = emptyCopyOf(value);
+              copies.set(value, copy);
+              queue[queue.length] = { source: value, target: copy };
+            }
+            target[keys[j]] = copies.get(value);
+          } else {
+            target[keys[j]] = value;
+          }
+        }
+      }
+      return result;
+    };
     var defaults = {
       allowDots: false,
       allowEmptyArrays: false,
@@ -18265,6 +18269,7 @@ var require_parse = __commonJS({
         var part = parts[i];
         var bracketEqualsPos = part.indexOf("]=");
         var pos = bracketEqualsPos === -1 ? part.indexOf("=") : bracketEqualsPos + 1;
+        var isEmptyBracketKey = pos > 1 && part.slice(pos - 2, pos) === "[]";
         var key;
         var val;
         if (pos === -1) {
@@ -18288,7 +18293,7 @@ var require_parse = __commonJS({
         if (val && options.interpretNumericEntities && charset === "iso-8859-1") {
           val = interpretNumericEntities(String(val));
         }
-        if (part.indexOf("[]=") > -1) {
+        if (isEmptyBracketKey) {
           val = isArray(val) ? [val] : val;
         }
         if (options.comma && isArray(val) && val.length > options.arrayLimit) {
@@ -18296,7 +18301,7 @@ var require_parse = __commonJS({
         }
         if (key !== null) {
           var existing = has.call(obj, key);
-          if (existing && (options.duplicates === "combine" || part.indexOf("[]=") > -1)) {
+          if (existing && (options.duplicates === "combine" || isEmptyBracketKey)) {
             obj[key] = utils.combine(
               obj[key],
               val,
@@ -18357,8 +18362,35 @@ var require_parse = __commonJS({
       }
       return leaf;
     };
+    var topLevelDotsToBrackets = function topLevelDotsToBrackets2(key) {
+      var result = "";
+      var depth = 0;
+      for (var i = 0; i < key.length; i += 1) {
+        var cu = key.charCodeAt(i);
+        if (cu === 91) {
+          depth += 1;
+          result += "[";
+        } else if (cu === 93) {
+          if (depth > 0) {
+            depth -= 1;
+          }
+          result += "]";
+        } else if (cu === 46 && depth === 0 && i + 1 < key.length && key.charCodeAt(i + 1) !== 46 && key.charCodeAt(i + 1) !== 91) {
+          var start = i + 1;
+          var j = start;
+          while (j < key.length && key.charCodeAt(j) !== 46 && key.charCodeAt(j) !== 91) {
+            j += 1;
+          }
+          result += "[" + key.slice(start, j) + "]";
+          i = j - 1;
+        } else {
+          result += key.charAt(i);
+        }
+      }
+      return result;
+    };
     var splitKeyIntoSegments = function splitKeyIntoSegments2(originalKey, options) {
-      var key = options.allowDots ? originalKey.replace(/\.([^.[]+)/g, "[$1]") : originalKey;
+      var key = options.allowDots ? topLevelDotsToBrackets(originalKey) : originalKey;
       if (options.depth <= 0) {
         if (!options.plainObjects && has.call(Object.prototype, key)) {
           if (!options.allowPrototypes) {
@@ -18484,7 +18516,7 @@ var require_parse = __commonJS({
       if (str === "" || str === null || typeof str === "undefined") {
         return options.plainObjects ? { __proto__: null } : {};
       }
-      var tempObj = typeof str === "string" ? parseValues(str, options) : str;
+      var tempObj = typeof str === "string" ? parseValues(str, options) : copyInput(str);
       var obj = options.plainObjects ? { __proto__: null } : {};
       var keys = Object.keys(tempObj);
       for (var i = 0; i < keys.length; ++i) {
@@ -19002,110 +19034,6 @@ var require_view = __commonJS({
       } catch (e) {
         return void 0;
       }
-    }
-  }
-});
-
-// node_modules/content-type/index.js
-var require_content_type = __commonJS({
-  "node_modules/content-type/index.js"(exports2) {
-    "use strict";
-    var PARAM_REGEXP = /; *([!#$%&'*+.^_`|~0-9A-Za-z-]+) *= *("(?:[\u000b\u0020\u0021\u0023-\u005b\u005d-\u007e\u0080-\u00ff]|\\[\u000b\u0020-\u00ff])*"|[!#$%&'*+.^_`|~0-9A-Za-z-]+) */g;
-    var TEXT_REGEXP = /^[\u000b\u0020-\u007e\u0080-\u00ff]+$/;
-    var TOKEN_REGEXP = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
-    var QESC_REGEXP = /\\([\u000b\u0020-\u00ff])/g;
-    var QUOTE_REGEXP = /([\\"])/g;
-    var TYPE_REGEXP = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+\/[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
-    exports2.format = format;
-    exports2.parse = parse;
-    function format(obj) {
-      if (!obj || typeof obj !== "object") {
-        throw new TypeError("argument obj is required");
-      }
-      var parameters = obj.parameters;
-      var type = obj.type;
-      if (!type || !TYPE_REGEXP.test(type)) {
-        throw new TypeError("invalid type");
-      }
-      var string = type;
-      if (parameters && typeof parameters === "object") {
-        var param;
-        var params = Object.keys(parameters).sort();
-        for (var i = 0; i < params.length; i++) {
-          param = params[i];
-          if (!TOKEN_REGEXP.test(param)) {
-            throw new TypeError("invalid parameter name");
-          }
-          string += "; " + param + "=" + qstring(parameters[param]);
-        }
-      }
-      return string;
-    }
-    function parse(string) {
-      if (!string) {
-        throw new TypeError("argument string is required");
-      }
-      var header = typeof string === "object" ? getcontenttype(string) : string;
-      if (typeof header !== "string") {
-        throw new TypeError("argument string is required to be a string");
-      }
-      var index = header.indexOf(";");
-      var type = index !== -1 ? header.slice(0, index).trim() : header.trim();
-      if (!TYPE_REGEXP.test(type)) {
-        throw new TypeError("invalid media type");
-      }
-      var obj = new ContentType(type.toLowerCase());
-      if (index !== -1) {
-        var key;
-        var match;
-        var value;
-        PARAM_REGEXP.lastIndex = index;
-        while (match = PARAM_REGEXP.exec(header)) {
-          if (match.index !== index) {
-            throw new TypeError("invalid parameter format");
-          }
-          index += match[0].length;
-          key = match[1].toLowerCase();
-          value = match[2];
-          if (value.charCodeAt(0) === 34) {
-            value = value.slice(1, -1);
-            if (value.indexOf("\\") !== -1) {
-              value = value.replace(QESC_REGEXP, "$1");
-            }
-          }
-          obj.parameters[key] = value;
-        }
-        if (index !== header.length) {
-          throw new TypeError("invalid parameter format");
-        }
-      }
-      return obj;
-    }
-    function getcontenttype(obj) {
-      var header;
-      if (typeof obj.getHeader === "function") {
-        header = obj.getHeader("content-type");
-      } else if (typeof obj.headers === "object") {
-        header = obj.headers && obj.headers["content-type"];
-      }
-      if (typeof header !== "string") {
-        throw new TypeError("content-type header is missing from object");
-      }
-      return header;
-    }
-    function qstring(val) {
-      var str = String(val);
-      if (TOKEN_REGEXP.test(str)) {
-        return str;
-      }
-      if (str.length > 0 && !TEXT_REGEXP.test(str)) {
-        throw new TypeError("invalid parameter value");
-      }
-      return '"' + str.replace(QUOTE_REGEXP, "\\$1") + '"';
-    }
-    function ContentType(type) {
-      this.parameters = /* @__PURE__ */ Object.create(null);
-      this.type = type;
     }
   }
 });
@@ -20001,7 +19929,7 @@ var require_utils3 = __commonJS({
   "node_modules/express/lib/utils.js"(exports2) {
     "use strict";
     var { METHODS } = require("node:http");
-    var contentType = require_content_type();
+    var contentType = require_dist();
     var etag = require_etag();
     var mime = require_mime_types();
     var proxyaddr = require_proxy_addr();
@@ -20209,7 +20137,7 @@ var require_is_promise = __commonJS({
 });
 
 // node_modules/path-to-regexp/dist/index.js
-var require_dist3 = __commonJS({
+var require_dist2 = __commonJS({
   "node_modules/path-to-regexp/dist/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -20582,7 +20510,7 @@ var require_layer = __commonJS({
   "node_modules/router/lib/layer.js"(exports2, module2) {
     "use strict";
     var isPromise = require_is_promise();
-    var pathRegexp = require_dist3();
+    var pathRegexp = require_dist2();
     var debug = require_src()("router:layer");
     var deprecate = require_depd()("router");
     var TRAILING_SLASH_REGEXP = /\/+$/;
@@ -21452,7 +21380,7 @@ var require_application = __commonJS({
       var cache = this.cache;
       var done = callback;
       var engines = this.engines;
-      var opts = options;
+      var opts = options || {};
       var view;
       if (typeof options === "function") {
         done = options;
@@ -21494,7 +21422,7 @@ var require_application = __commonJS({
       return server.listen.apply(server, args);
     };
     function logerror(err) {
-      if (this.get("env") !== "test") console.error(err.stack || err.toString());
+      if (this.get("env") !== "test") console.error(err);
     }
     function tryRender(view, options, callback) {
       try {
@@ -21506,150 +21434,11 @@ var require_application = __commonJS({
   }
 });
 
-// node_modules/negotiator/node_modules/content-type/dist/index.js
-var require_dist4 = __commonJS({
-  "node_modules/negotiator/node_modules/content-type/dist/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.format = format;
-    exports2.parse = parse;
-    var TEXT_REGEXP = /^[\u0009\u0020-\u007e\u0080-\u00ff]*$/;
-    var TOKEN_REGEXP = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
-    var QUOTE_REGEXP = /[\\"]/g;
-    var TYPE_REGEXP = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+\/[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
-    var NullObject = /* @__PURE__ */ (() => {
-      const C = function() {
-      };
-      C.prototype = /* @__PURE__ */ Object.create(null);
-      return C;
-    })();
-    function format(obj) {
-      const { type, parameters } = obj;
-      if (!type || !TYPE_REGEXP.test(type)) {
-        throw new TypeError(`Invalid type: ${type}`);
-      }
-      let result = type;
-      if (parameters) {
-        for (const param of Object.keys(parameters)) {
-          if (!TOKEN_REGEXP.test(param)) {
-            throw new TypeError(`Invalid parameter name: ${param}`);
-          }
-          result += `; ${param}=${qstring(parameters[param])}`;
-        }
-      }
-      return result;
-    }
-    function parse(header, options) {
-      const stopChar = options?.comma === true ? COMMA : 65536;
-      const len = header.length;
-      let index = skipOWS(header, options?.start ?? 0, len);
-      const valueStart = index;
-      index = skipValue(header, index, len, stopChar);
-      const valueEnd = trailingOWS(header, valueStart, index);
-      const type = header.slice(valueStart, valueEnd).toLowerCase();
-      if (options?.parameters === false) {
-        return { type, index, parameters: new NullObject() };
-      }
-      return parseParameters(header, type, index, len, stopChar);
-    }
-    var SP = 32;
-    var HTAB = 9;
-    var SEMI = 59;
-    var EQ = 61;
-    var DQUOTE = 34;
-    var BSLASH = 92;
-    var COMMA = 44;
-    function parseParameters(header, type, index, len, stopChar) {
-      const parameters = new NullObject();
-      parameter: while (index < len) {
-        if (header.charCodeAt(index) === stopChar)
-          break;
-        index = skipOWS(header, index + 1, len);
-        const keyStart = index;
-        while (index < len) {
-          const code = header.charCodeAt(index);
-          if (code === stopChar)
-            break parameter;
-          if (code === SEMI)
-            continue parameter;
-          if (code === EQ) {
-            const keyEnd = trailingOWS(header, keyStart, index);
-            const key = header.slice(keyStart, keyEnd).toLowerCase();
-            index = skipOWS(header, index + 1, len);
-            if (index < len && header.charCodeAt(index) === DQUOTE) {
-              index++;
-              let value = "";
-              while (index < len) {
-                const code2 = header.charCodeAt(index++);
-                if (code2 === DQUOTE) {
-                  index = skipValue(header, index, len, stopChar);
-                  if (parameters[key] === void 0)
-                    parameters[key] = value;
-                  break;
-                }
-                if (code2 === BSLASH && index < len) {
-                  value += header[index++];
-                  continue;
-                }
-                value += String.fromCharCode(code2);
-              }
-              continue parameter;
-            }
-            const valueStart = index;
-            index = skipValue(header, index, len, stopChar);
-            if (parameters[key] === void 0) {
-              const valueEnd = trailingOWS(header, valueStart, index);
-              parameters[key] = header.slice(valueStart, valueEnd);
-            }
-            continue parameter;
-          }
-          index++;
-        }
-      }
-      return { type, index, parameters };
-    }
-    function skipValue(str, index, len, stopChar) {
-      while (index < len) {
-        const code = str.charCodeAt(index);
-        if (code === SEMI || code === stopChar)
-          break;
-        index++;
-      }
-      return index;
-    }
-    function skipOWS(header, index, len) {
-      while (index < len) {
-        const char = header.charCodeAt(index);
-        if (char !== SP && char !== HTAB)
-          break;
-        index++;
-      }
-      return index;
-    }
-    function trailingOWS(header, start, end) {
-      while (end > start) {
-        const char = header.charCodeAt(end - 1);
-        if (char !== SP && char !== HTAB)
-          break;
-        end--;
-      }
-      return end;
-    }
-    function qstring(str) {
-      if (TOKEN_REGEXP.test(str))
-        return str;
-      if (TEXT_REGEXP.test(str))
-        return `"${str.replace(QUOTE_REGEXP, "\\$&")}"`;
-      throw new TypeError(`Invalid parameter value: ${str}`);
-    }
-  }
-});
-
 // node_modules/negotiator/lib/accept.js
 var require_accept = __commonJS({
   "node_modules/negotiator/lib/accept.js"(exports2, module2) {
     "use strict";
-    var contentType = require_dist4();
+    var contentType = require_dist();
     module2.exports = parseAccept;
     function parseAccept(header) {
       var values = [];
@@ -21849,7 +21638,7 @@ var require_encoding = __commonJS({
 var require_language = __commonJS({
   "node_modules/negotiator/lib/language.js"(exports2, module2) {
     "use strict";
-    var contentType = require_dist4();
+    var contentType = require_dist();
     var parseAccept = require_accept();
     module2.exports = preferredLanguages;
     module2.exports.preferredLanguages = preferredLanguages;
@@ -21933,7 +21722,7 @@ var require_language = __commonJS({
 var require_mediaType = __commonJS({
   "node_modules/negotiator/lib/mediaType.js"(exports2, module2) {
     "use strict";
-    var contentType = require_dist4();
+    var contentType = require_dist();
     var parseAcceptHeader = require_accept();
     module2.exports = preferredMediaTypes;
     module2.exports.preferredMediaTypes = preferredMediaTypes;
@@ -22366,9 +22155,9 @@ var require_request = __commonJS({
       var accept = accepts(this);
       return accept.encodings.apply(accept, arguments);
     };
-    req.acceptsCharsets = function() {
-      var accept = accepts(this);
-      return accept.charsets.apply(accept, arguments);
+    req.acceptsCharsets = function(...charsets) {
+      const accept = accepts(this);
+      return accept.charsets(...charsets);
     };
     req.acceptsLanguages = function(...languages) {
       return accepts(this).languages(...languages);
@@ -22435,7 +22224,7 @@ var require_request = __commonJS({
       if (!val || !trust(this.socket.remoteAddress, 0)) {
         val = this.get("Host");
       } else if (val.indexOf(",") !== -1) {
-        val = val.substring(0, val.indexOf(",")).trimRight();
+        val = val.substring(0, val.indexOf(",")).trimEnd();
       }
       return val || void 0;
     });
@@ -22450,7 +22239,7 @@ var require_request = __commonJS({
       var method = this.method;
       var res = this.res;
       var status = res.statusCode;
-      if ("GET" !== method && "HEAD" !== method) return false;
+      if ("GET" !== method && "HEAD" !== method && "QUERY" !== method) return false;
       if (status >= 200 && status < 300 || 304 === status) {
         return fresh(this.headers, {
           "etag": res.get("ETag"),
@@ -22476,181 +22265,270 @@ var require_request = __commonJS({
   }
 });
 
-// node_modules/content-disposition/index.js
-var require_content_disposition = __commonJS({
-  "node_modules/content-disposition/index.js"(exports2, module2) {
+// node_modules/content-disposition/dist/index.js
+var require_dist3 = __commonJS({
+  "node_modules/content-disposition/dist/index.js"(exports2) {
     "use strict";
-    module2.exports = contentDisposition;
-    module2.exports.parse = parse;
-    var utf8Decoder = new TextDecoder("utf-8");
-    var ENCODE_URL_ATTR_CHAR_REGEXP = /[\x00-\x20"'()*,/:;<=>?@[\\\]{}\x7f]/g;
-    var NON_LATIN1_REGEXP = /[^\x20-\x7e\xa0-\xff]/g;
-    var QESC_REGEXP = /\\([\u0000-\u007f])/g;
-    var QUOTE_REGEXP = /([\\"])/g;
-    var PARAM_REGEXP = /;[\x09\x20]*([!#$%&'*+.0-9A-Z^_`a-z|~-]+)[\x09\x20]*=[\x09\x20]*("(?:[\x20!\x23-\x5b\x5d-\x7e\x80-\xff]|\\[\x20-\x7e])*"|[!#$%&'*+.0-9A-Z^_`a-z|~-]+)[\x09\x20]*/g;
-    var TEXT_REGEXP = /^[\x20-\x7e\x80-\xff]+$/;
-    var TOKEN_REGEXP = /^[!#$%&'*+.0-9A-Z^_`a-z|~-]+$/;
-    var EXT_VALUE_REGEXP = /^([A-Za-z0-9!#$%&+\-^_`{}~]+)'(?:[A-Za-z]{2,3}(?:-[A-Za-z]{3}){0,3}|[A-Za-z]{4,8}|)'((?:%[0-9A-Fa-f]{2}|[A-Za-z0-9!#$&+.^_`|~-])+)$/;
-    var DISPOSITION_TYPE_REGEXP = /^([!#$%&'*+.0-9A-Z^_`a-z|~-]+)[\x09\x20]*(?:$|;)/;
-    function contentDisposition(filename, options) {
-      var opts = options || {};
-      var type = opts.type || "attachment";
-      var params = createparams(filename, opts.fallback);
-      return format(new ContentDisposition(type, params));
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.create = create;
+    exports2.parse = parse;
+    exports2.decodeExtended = decodeExtended;
+    exports2.format = format;
+    exports2.encodeExtended = encodeExtended;
+    var NullObject = /* @__PURE__ */ (() => {
+      const C = function() {
+      };
+      C.prototype = /* @__PURE__ */ Object.create(null);
+      return C;
+    })();
+    function create(filename, options) {
+      const type = options?.type || "attachment";
+      const parameters = createParameters(filename, options?.fallback);
+      return format({ type, parameters }, { extended: false });
     }
-    function createparams(filename, fallback) {
-      if (filename === void 0) {
-        return;
-      }
-      var params = {};
-      if (typeof filename !== "string") {
-        throw new TypeError("filename must be a string");
-      }
-      if (fallback === void 0) {
-        fallback = true;
-      }
-      if (typeof fallback !== "string" && typeof fallback !== "boolean") {
-        throw new TypeError("fallback must be a string or boolean");
-      }
-      if (typeof fallback === "string" && NON_LATIN1_REGEXP.test(fallback)) {
-        throw new TypeError("fallback must be ISO-8859-1 string");
-      }
-      var name = basename(filename);
-      var isQuotedString = TEXT_REGEXP.test(name);
-      var fallbackName = typeof fallback !== "string" ? fallback && getlatin1(name) : basename(fallback);
-      var hasFallback = typeof fallbackName === "string" && fallbackName !== name;
-      if (hasFallback || !isQuotedString || hasHexEscape(name)) {
-        params["filename*"] = name;
-      }
-      if (isQuotedString || hasFallback) {
-        params.filename = hasFallback ? fallbackName : name;
-      }
-      return params;
-    }
-    function format(obj) {
-      var parameters = obj.parameters;
-      var type = obj.type;
-      if (!type || typeof type !== "string" || !TOKEN_REGEXP.test(type)) {
-        throw new TypeError("invalid type");
-      }
-      var string = String(type).toLowerCase();
-      if (parameters && typeof parameters === "object") {
-        var param;
-        var params = Object.keys(parameters).sort();
-        for (var i = 0; i < params.length; i++) {
-          param = params[i];
-          var val = param.slice(-1) === "*" ? ustring(parameters[param]) : qstring(parameters[param]);
-          string += "; " + param + "=" + val;
+    var SP = 32;
+    var HTAB = 9;
+    var SEMI = 59;
+    var EQ = 61;
+    var DQUOTE = 34;
+    var BSLASH = 92;
+    var ASTERISK = 42;
+    function parse(header, options) {
+      const len = header.length;
+      const multipart = options?.multipart === true;
+      const extended = options?.extended !== false;
+      let index = skipOWS(header, 0, header.length);
+      const typeStart = index;
+      index = parseToken(header, index, len);
+      const typeEnd = trailingOWS(header, typeStart, index);
+      const type = header.slice(typeStart, typeEnd).toLowerCase();
+      const parameters = new NullObject();
+      parameter: while (index < len) {
+        index = skipOWS(header, index + 1, len);
+        const keyStart = index;
+        while (index < len) {
+          const char = header.charCodeAt(index);
+          if (char === SEMI)
+            continue parameter;
+          if (char === EQ) {
+            const keyEnd = trailingOWS(header, keyStart, index);
+            const key = header.slice(keyStart, keyEnd).toLowerCase();
+            index = skipOWS(header, index + 1, len);
+            if (index < len && header.charCodeAt(index) === DQUOTE) {
+              index++;
+              let value2 = "";
+              if (multipart) {
+                while (index < len) {
+                  const code = header.charCodeAt(index++);
+                  if (code === DQUOTE) {
+                    index = parseToken(header, index, len);
+                    if (parameters[key] === void 0)
+                      parameters[key] = value2;
+                    break;
+                  }
+                  if (code === /* % */
+                  37 && index + 1 < len) {
+                    const code2 = header.charCodeAt(index);
+                    const code3 = header.charCodeAt(index + 1);
+                    if (code2 === 50 && code3 === 50) {
+                      value2 += '"';
+                      index += 2;
+                      continue;
+                    }
+                    if (code2 === 48) {
+                      if (code3 === 100 || code3 === 68) {
+                        value2 += "\r";
+                        index += 2;
+                        continue;
+                      }
+                      if (code3 === 97 || code3 === 65) {
+                        value2 += "\n";
+                        index += 2;
+                        continue;
+                      }
+                    }
+                  }
+                  value2 += String.fromCharCode(code);
+                }
+              } else {
+                while (index < len) {
+                  const code = header.charCodeAt(index++);
+                  if (code === DQUOTE) {
+                    index = parseToken(header, index, len);
+                    if (parameters[key] === void 0)
+                      parameters[key] = value2;
+                    break;
+                  }
+                  if (code === BSLASH && index < len) {
+                    value2 += header[index++];
+                    continue;
+                  }
+                  value2 += String.fromCharCode(code);
+                }
+              }
+              continue parameter;
+            }
+            const valueStart = index;
+            index = parseToken(header, index, len);
+            const valueEnd = trailingOWS(header, valueStart, index);
+            const value = header.slice(valueStart, valueEnd);
+            if (parameters[key] === void 0) {
+              parameters[key] = value;
+              if (extended && key.charCodeAt(key.length - 1) === ASTERISK) {
+                const normalizedKey = key.slice(0, -1);
+                const decoded = decodeExtended(value);
+                if (decoded !== void 0)
+                  parameters[normalizedKey] = decoded;
+              }
+            }
+            continue parameter;
+          }
+          index++;
         }
       }
-      return string;
+      return { type, parameters };
     }
-    function decodefield(str) {
-      const match = EXT_VALUE_REGEXP.exec(str);
-      if (!match) {
-        throw new TypeError("invalid extended field value");
+    var ENCODE_URL_ATTR_CHAR_REGEXP = /[\x00-\x20"'()*,/:;<=>?@[\\\]{}\x7f]/g;
+    var NON_ASCII_REGEXP = /[^\x20-\x7e]/g;
+    var QUOTE_REGEXP = /[\\"]/g;
+    var INVALID_FILENAME_REGEXP = /%[0-9A-Fa-f]{2}/;
+    var TEXT_REGEXP = /^[\x20-\x7e\x80-\xff]*$/;
+    var ASCII_TEXT_REGEXP = /^[\x20-\x7e]*$/;
+    var TOKEN_REGEXP = /^[!#$%&'*+.0-9A-Z^_`a-z|~-]+$/;
+    function createParameters(filename, fallback = true) {
+      if (filename === void 0)
+        return;
+      if (typeof fallback === "string") {
+        if (!ASCII_TEXT_REGEXP.test(fallback)) {
+          throw new TypeError("Fallback must be valid US-ASCII: " + fallback);
+        }
+        if (fallback === filename)
+          return { filename };
+        return { filename: fallback, "filename*": encodeExtended(filename) };
       }
-      const charset = match[1].toLowerCase();
-      const encoded = match[2];
+      if (ASCII_TEXT_REGEXP.test(filename) && !INVALID_FILENAME_REGEXP.test(filename)) {
+        return { filename };
+      }
+      if (fallback === false) {
+        return { "filename*": encodeExtended(filename) };
+      }
+      return {
+        filename: getAscii(filename),
+        "filename*": encodeExtended(filename)
+      };
+    }
+    function decodeExtended(str) {
+      const charsetEnd = str.indexOf("'");
+      if (charsetEnd <= 0) {
+        return void 0;
+      }
+      const languageEnd = str.indexOf("'", charsetEnd + 1);
+      if (languageEnd === -1) {
+        return void 0;
+      }
+      const charset = str.slice(0, charsetEnd).toLowerCase();
+      const encoded = str.slice(languageEnd + 1);
       switch (charset) {
         case "iso-8859-1": {
-          const binary = decodeHexEscapes(encoded);
-          return getlatin1(binary);
+          return decodeHexEscapes(encoded);
         }
         case "utf-8":
         case "utf8": {
-          try {
-            return decodeURIComponent(encoded);
-          } catch {
-            const binary = decodeHexEscapes(encoded);
-            const bytes = new Uint8Array(binary.length);
-            for (let idx = 0; idx < binary.length; idx++) {
-              bytes[idx] = binary.charCodeAt(idx);
-            }
-            return utf8Decoder.decode(bytes);
-          }
+          return tryDecodeURIComponent(encoded);
         }
       }
-      throw new TypeError("unsupported charset in extended field");
+      return void 0;
     }
-    function getlatin1(val) {
-      return String(val).replace(NON_LATIN1_REGEXP, "?");
-    }
-    function parse(string) {
-      if (!string || typeof string !== "string") {
-        throw new TypeError("argument string is required");
+    function tryDecodeURIComponent(str) {
+      try {
+        return decodeURIComponent(str);
+      } catch {
+        return void 0;
       }
-      var match = DISPOSITION_TYPE_REGEXP.exec(string);
-      if (!match) {
-        throw new TypeError("invalid type format");
+    }
+    function parseToken(str, index, len) {
+      while (index < len) {
+        const char = str.charCodeAt(index);
+        if (char === SEMI)
+          break;
+        index++;
       }
-      var index = match[0].length;
-      var type = match[1].toLowerCase();
-      var key;
-      var names = [];
-      var params = {};
-      var value;
-      index = PARAM_REGEXP.lastIndex = match[0].slice(-1) === ";" ? index - 1 : index;
-      while (match = PARAM_REGEXP.exec(string)) {
-        if (match.index !== index) {
-          throw new TypeError("invalid parameter format");
-        }
-        index += match[0].length;
-        key = match[1].toLowerCase();
-        value = match[2];
-        if (names.indexOf(key) !== -1) {
-          throw new TypeError("invalid duplicate parameter");
-        }
-        names.push(key);
-        if (key.indexOf("*") + 1 === key.length) {
-          key = key.slice(0, -1);
-          value = decodefield(value);
-          params[key] = value;
-          continue;
-        }
-        if (typeof params[key] === "string") {
-          continue;
-        }
-        if (value[0] === '"') {
-          value = value.slice(1, -1).replace(QESC_REGEXP, "$1");
-        }
-        params[key] = value;
+      return index;
+    }
+    function skipOWS(str, index, len) {
+      while (index < len) {
+        const char = str.charCodeAt(index);
+        if (char !== SP && char !== HTAB)
+          break;
+        index++;
       }
-      if (index !== -1 && index !== string.length) {
-        throw new TypeError("invalid parameter format");
-      }
-      return new ContentDisposition(type, params);
+      return index;
     }
-    function pencode(char) {
-      return "%" + String(char).charCodeAt(0).toString(16).toUpperCase();
-    }
-    function qstring(val) {
-      var str = String(val);
-      return '"' + str.replace(QUOTE_REGEXP, "\\$1") + '"';
-    }
-    function ustring(val) {
-      var str = String(val);
-      var encoded = encodeURIComponent(str).replace(ENCODE_URL_ATTR_CHAR_REGEXP, pencode);
-      return "UTF-8''" + encoded;
-    }
-    function ContentDisposition(type, parameters) {
-      this.type = type;
-      this.parameters = parameters;
-    }
-    function basename(path3) {
-      const normalized = path3.replaceAll("\\", "/");
-      let end = normalized.length;
-      while (end > 0 && normalized[end - 1] === "/") {
+    function trailingOWS(str, start, end) {
+      while (end > start) {
+        const char = str.charCodeAt(end - 1);
+        if (char !== SP && char !== HTAB)
+          break;
         end--;
       }
-      if (end === 0) {
-        return "";
+      return end;
+    }
+    function format(obj, options) {
+      const { type, parameters } = obj;
+      const multipart = options?.multipart === true;
+      const extended = options?.extended !== false;
+      if (!type || !TOKEN_REGEXP.test(type)) {
+        throw new TypeError("Invalid type: " + type);
       }
-      let start = end - 1;
-      while (start >= 0 && normalized[start] !== "/") {
-        start--;
+      let result = type;
+      if (parameters) {
+        for (const param of Object.keys(parameters)) {
+          const value = parameters[param];
+          if (!TOKEN_REGEXP.test(param)) {
+            throw new TypeError("Invalid parameter name: " + param);
+          }
+          if (multipart) {
+            result += "; " + param + "=" + qmultipart(value);
+            continue;
+          }
+          if (TOKEN_REGEXP.test(value)) {
+            result += "; " + param + "=" + value;
+            continue;
+          }
+          if (TEXT_REGEXP.test(value)) {
+            result += "; " + param + "=" + qstring(value);
+            continue;
+          }
+          if (!extended) {
+            throw new TypeError("Invalid parameter value: " + value);
+          }
+          result += "; " + param + "*=" + encodeExtended(value);
+        }
       }
-      return normalized.slice(start + 1, end);
+      return result;
+    }
+    function getAscii(val) {
+      return val.replace(NON_ASCII_REGEXP, "?");
+    }
+    function pencode(char) {
+      return "%" + char.charCodeAt(0).toString(16).toUpperCase();
+    }
+    function qstring(str) {
+      return '"' + str.replace(QUOTE_REGEXP, "\\$&") + '"';
+    }
+    function qmultipart(str) {
+      return '"' + str.replace(/[\n\r"]/g, multipartEscape) + '"';
+    }
+    function multipartEscape(char) {
+      if (char === "\n")
+        return "%0A";
+      if (char === "\r")
+        return "%0D";
+      return "%22";
+    }
+    function encodeExtended(str) {
+      const encoded = encodeURIComponent(str).replace(ENCODE_URL_ATTR_CHAR_REGEXP, pencode);
+      return "UTF-8''" + encoded;
     }
     function isHexDigit(char) {
       const code = char.charCodeAt(0);
@@ -22658,19 +22536,10 @@ var require_content_disposition = __commonJS({
       code >= 65 && code <= 70 || // A-F
       code >= 97 && code <= 102;
     }
-    function hasHexEscape(str) {
-      const maxIndex = str.length - 3;
-      let lastIndex = -1;
-      while ((lastIndex = str.indexOf("%", lastIndex + 1)) !== -1 && lastIndex <= maxIndex) {
-        if (isHexDigit(str[lastIndex + 1]) && isHexDigit(str[lastIndex + 2])) {
-          return true;
-        }
-      }
-      return false;
-    }
     function decodeHexEscapes(str) {
       const firstEscape = str.indexOf("%");
-      if (firstEscape === -1) return str;
+      if (firstEscape === -1)
+        return str;
       let result = str.slice(0, firstEscape);
       for (let idx = firstEscape; idx < str.length; idx++) {
         if (str[idx] === "%" && idx + 2 < str.length && isHexDigit(str[idx + 1]) && isHexDigit(str[idx + 2])) {
@@ -23429,7 +23298,7 @@ var require_vary = __commonJS({
 var require_response = __commonJS({
   "node_modules/express/lib/response.js"(exports2, module2) {
     "use strict";
-    var contentDisposition = require_content_disposition();
+    var contentDisposition = require_dist3();
     var createError = require_http_errors();
     var deprecate = require_depd()("express");
     var encodeUrl = require_encodeurl();
@@ -23448,6 +23317,7 @@ var require_response = __commonJS({
     var send = require_send();
     var extname = path3.extname;
     var resolve = path3.resolve;
+    var basename = path3.basename;
     var vary = require_vary();
     var { Buffer: Buffer2 } = require("node:buffer");
     var res = Object.create(http.ServerResponse.prototype);
@@ -23479,12 +23349,15 @@ var require_response = __commonJS({
       var chunk = body;
       var encoding;
       var req = this.req;
-      var type;
       var app2 = this.app;
       switch (typeof chunk) {
         // string defaulting to html
         case "string":
-          if (!this.get("Content-Type")) {
+          encoding = "utf8";
+          const type = this.get("Content-Type");
+          if (typeof type === "string") {
+            this.set("Content-Type", setCharset(type, "utf-8"));
+          } else {
             this.type("html");
           }
           break;
@@ -23502,13 +23375,6 @@ var require_response = __commonJS({
           }
           break;
       }
-      if (typeof chunk === "string") {
-        encoding = "utf8";
-        type = this.get("Content-Type");
-        if (typeof type === "string") {
-          this.set("Content-Type", setCharset(type, "utf-8"));
-        }
-      }
       var etagFn = app2.get("etag fn");
       var generateETag = !this.get("ETag") && typeof etagFn === "function";
       var len;
@@ -23522,7 +23388,9 @@ var require_response = __commonJS({
           encoding = void 0;
           len = chunk.length;
         }
-        this.set("Content-Length", len);
+        if (!this.get("Transfer-Encoding")) {
+          this.set("Content-Length", len);
+        }
       }
       var etag;
       if (generateETag && len !== void 0) {
@@ -23640,7 +23508,7 @@ var require_response = __commonJS({
         opts = filename;
       }
       var headers = {
-        "Content-Disposition": contentDisposition(name || path4)
+        "Content-Disposition": contentDisposition.create(basename(name || path4))
       };
       if (opts && opts.headers) {
         var keys = Object.keys(opts.headers);
@@ -23683,10 +23551,11 @@ var require_response = __commonJS({
       return this;
     };
     res.attachment = function attachment(filename) {
-      if (filename) {
-        this.type(extname(filename));
+      const name = filename !== void 0 ? basename(filename) : void 0;
+      if (name) {
+        this.type(extname(name));
       }
-      this.set("Content-Disposition", contentDisposition(filename));
+      this.set("Content-Disposition", contentDisposition.create(name));
       return this;
     };
     res.append = function append(field, val) {
@@ -23773,7 +23642,7 @@ var require_response = __commonJS({
         },
         html: function() {
           var u = escapeHtml(address);
-          body = "<p>" + statuses.message[status] + ". Redirecting to " + u + "</p>";
+          body = "<!DOCTYPE html><head><title>" + statuses.message[status] + "</title></head><body><p>" + statuses.message[status] + ". Redirecting to " + u + "</p></body>";
         },
         default: function() {
           body = "";
@@ -24047,9 +23916,9 @@ var require_express2 = __commonJS({
   }
 });
 
-// node_modules/multer/node_modules/type-is/node_modules/media-typer/index.js
+// node_modules/multer/node_modules/media-typer/index.js
 var require_media_typer2 = __commonJS({
-  "node_modules/multer/node_modules/type-is/node_modules/media-typer/index.js"(exports2) {
+  "node_modules/multer/node_modules/media-typer/index.js"(exports2) {
     var paramRegExp = /; *([!#$%&'\*\+\-\.0-9A-Z\^_`a-z\|~]+) *= *("(?:[ !\u0023-\u005b\u005d-\u007e\u0080-\u00ff]|\\[\u0020-\u007e])*"|[!#$%&'\*\+\-\.0-9A-Z\^_`a-z\|~]+) */g;
     var textRegExp = /^[\u0020-\u007e\u0080-\u00ff]+$/;
     var tokenRegExp = /^[!#$%&'\*\+\-\.0-9A-Z\^_`a-z\|~]+$/;
@@ -24171,9 +24040,9 @@ var require_media_typer2 = __commonJS({
   }
 });
 
-// node_modules/multer/node_modules/type-is/node_modules/mime-types/node_modules/mime-db/db.json
+// node_modules/multer/node_modules/mime-db/db.json
 var require_db2 = __commonJS({
-  "node_modules/multer/node_modules/type-is/node_modules/mime-types/node_modules/mime-db/db.json"(exports2, module2) {
+  "node_modules/multer/node_modules/mime-db/db.json"(exports2, module2) {
     module2.exports = {
       "application/1d-interleaved-parityfec": {
         source: "iana"
@@ -32696,16 +32565,16 @@ var require_db2 = __commonJS({
   }
 });
 
-// node_modules/multer/node_modules/type-is/node_modules/mime-types/node_modules/mime-db/index.js
+// node_modules/multer/node_modules/mime-db/index.js
 var require_mime_db2 = __commonJS({
-  "node_modules/multer/node_modules/type-is/node_modules/mime-types/node_modules/mime-db/index.js"(exports2, module2) {
+  "node_modules/multer/node_modules/mime-db/index.js"(exports2, module2) {
     module2.exports = require_db2();
   }
 });
 
-// node_modules/multer/node_modules/type-is/node_modules/mime-types/index.js
+// node_modules/multer/node_modules/mime-types/index.js
 var require_mime_types2 = __commonJS({
-  "node_modules/multer/node_modules/type-is/node_modules/mime-types/index.js"(exports2) {
+  "node_modules/multer/node_modules/mime-types/index.js"(exports2) {
     "use strict";
     var db = require_mime_db2();
     var extname = require("path").extname;
@@ -41225,6 +41094,13 @@ var wrapper_default = import_websocket.default;
 // server.ts
 var __dirname2 = process.cwd();
 var SESSION_STORE_PATH = process.env.MODSTUDIO_SESSION_PATH ? import_path.default.resolve(process.env.MODSTUDIO_SESSION_PATH) : import_path.default.join(__dirname2, ".discord_session.json");
+var SCAN_MEMORY_DIR = import_path.default.join(__dirname2, ".modstudio_memory");
+if (!import_fs.default.existsSync(SCAN_MEMORY_DIR)) {
+  try {
+    import_fs.default.mkdirSync(SCAN_MEMORY_DIR, { recursive: true });
+  } catch {
+  }
+}
 var DEFAULT_PRESET_CHANNELS = [
   {
     channel_id: "1474488688812495094",
@@ -41294,6 +41170,31 @@ function saveSessionState() {
     import_fs.default.writeFileSync(SESSION_STORE_PATH, JSON.stringify(sessionState, null, 2), "utf-8");
   } catch {
   }
+}
+function extractDateString(timestamp) {
+  if (!timestamp || timestamp === "Unknown") return null;
+  const isoMatch = /^(\d{4}-\d{2}-\d{2})/.exec(timestamp);
+  if (isoMatch) return isoMatch[1];
+  const dmMatch = /^(\d{2})-(\d{2})-(\d{4})/.exec(timestamp);
+  if (dmMatch) return `${dmMatch[3]}-${dmMatch[2]}-${dmMatch[1]}`;
+  try {
+    const d = new Date(timestamp);
+    if (!isNaN(d.getTime())) {
+      return d.toISOString().slice(0, 10);
+    }
+  } catch {
+  }
+  return null;
+}
+function parseTimestampToMillis(timestamp) {
+  if (!timestamp || timestamp === "Unknown") return null;
+  try {
+    const isoCandidate = timestamp.includes("T") ? timestamp : timestamp.replace(" ", "T");
+    const d = new Date(isoCandidate);
+    if (!isNaN(d.getTime())) return d.getTime();
+  } catch {
+  }
+  return null;
 }
 var LEET_MAP = {
   "0": "o",
@@ -41373,40 +41274,246 @@ var EXEMPT_WORDS = /* @__PURE__ */ new Set([
   "butter",
   "canal",
   "country",
-  "count"
+  "count",
+  "night",
+  "nights",
+  "knight",
+  "knights",
+  "ignite",
+  "ignited",
+  "enigma",
+  "sign",
+  "benign",
+  "align",
+  "assign",
+  "resign",
+  "design",
+  "insignia",
+  "dignity",
+  "indignant",
+  "snicker",
+  "snickers",
+  "snigger",
+  "chigger",
+  "trigger",
+  "triggers",
+  "triggered",
+  "bigger",
+  "digger",
+  "vigor",
+  "rigor",
+  "figure",
+  "figures",
+  "chutney",
+  "chute",
+  "chutes",
+  "randy",
+  "because",
+  "bacon",
+  "match",
+  "machine",
+  "channel"
 ]);
+var HINDI_PATTERNS = [
+  // 1. Maternal / Sister Abuses & Major Acronyms (Critical Severity)
+  [
+    /\b(t+m+k+c+|m+k+c+|t+k+m+c+|b+k+l+|b+s+d+k+)\b/i,
+    "Severe Hindi abusive acronym (tmkc / mkc / bsdk / bkl)",
+    0.99,
+    "critical",
+    "harassment"
+  ],
+  [
+    /\b(t+e+r+i+\s+m+a+[aik]*\s*(?:k+i+|k+a+)?\s*c+h+[u0o]+t+|t+e+r+i+\s+m+a+k+i+\s*c+h+[u0o]+t+|t+e+r+i+\s+m+a+[aik]*\s*k+i+\s*c+h+[o0]{2}t+|t+e+r+i+\s*m+a+k+i+c+h+u+t+)\b/i,
+    'Severe Hindi maternal sexual abuse ("teri maki chut" / variant)',
+    0.99,
+    "critical",
+    "harassment"
+  ],
+  [
+    /\b(t+e+r+i+\s+m+a+[ai]*\s*k+a+\s*b+h+[o0]+s+[a-z]*|t+e+r+i+\s+m+a+[ai]*\s*k+i+|t+e+r+i+\s+m+a+[ai]*\s*k+a+|t+e+r+i+\s+m+a+[ai]*\s*c+h+[u0o]+d+w*a*|t+e+r+i+\s+a+m+m+[i1]+\s*k+i+\s*c+h+[u0o]+t+)\b/i,
+    'Severe Hindi maternal insult / abuse ("teri maa ka/ki...")',
+    0.98,
+    "critical",
+    "harassment"
+  ],
+  [
+    /\b(t+e+r+i+\s+b+h+e+n+\s*k+i+\s*c+h+[u0o]+t+|t+e+r+i+\s+b+e+h+e+n+\s*k+i+\s*c+h+[u0o]+t+|t+e+r+i+\s+b+e+h+a+n+\s*k+i+\s*c+h+[u0o]+t+)\b/i,
+    'Severe Hindi sister sexual abuse ("teri behen ki chut")',
+    0.99,
+    "critical",
+    "harassment"
+  ],
+  [
+    /\b(b+h+e+n+c+h+[o0]+d+[a-z]*|b+e+h+e+n+c+h+[o0]+d+[a-z]*|b+e+h+n+c+h+[o0]+d+[a-z]*|b+e+n+c+h+[o0]+d+[a-z]*|b+h+e+n+\s*c+h+[o0]+d+[a-z]*|b+e+h+e+n+\s*c+h+[o0]+d+[a-z]*)\b/i,
+    'Severe Hindi incest profanity ("bhenchod" / "behenchod")',
+    0.98,
+    "critical",
+    "profanity"
+  ],
+  [
+    /\b(m+a+d+a+r+c+h+[o0]+d+[a-z]*|m+a+d+e+r+c+h+[o0]+d+[a-z]*|m+a+d+a+r+\s*c+h+[o0]+d+[a-z]*|m+a+d+a+r+j+a+t+|m+a+d+a+r+z+a+t+|m+a+d+e+r+j+a+t+)\b/i,
+    'Severe Hindi maternal incest abuse ("madarchod")',
+    0.99,
+    "critical",
+    "harassment"
+  ],
+  [
+    /\b(b+h+e+n+\s*k+e+\s*l+[o0a]+d+[e3a]*|b+e+h+e+n+\s*k+e+\s*l+[o0a]+d+[e3a]*|b+h+e+n+\s*k+e+\s*t+a+k+k+[e3a]*|b+e+h+e+n+\s*k+e+\s*t+a+k+k+[e3a]*)\b/i,
+    'Severe Hindi familial genital abuse ("bhen ke lode")',
+    0.98,
+    "critical",
+    "insult"
+  ],
+  [
+    /\b(b+h+[o0]+s+[a-z]*d+i+k+[e3a]*|b+h+[o0]+s+d+i+k+[e3a]*|b+h+[o0]+s+a+d+i+\s*k+e+|b+h+[o0]+s+d+i+\s*k+e+|b+h+[o0]+s+[a-z]*d+[a-z]+)\b/i,
+    'Severe Hindi vulgar insult ("bhosdike" / "bhosda")',
+    0.96,
+    "high",
+    "insult"
+  ],
+  // 2. Hindi Direct Vulgar Insults & Genital Abuses (High Severity)
+  [
+    /\b(c+h+[u0o]+t+[i1]+y+[a4e3]+[a-z]*|c+h+[o0]{2}t+[i1]+y+[a4e3]+[a-z]*|c+h+u+t+y+[a4e3]+[a-z]*|c+h+u+t+i+y+a+p+a+)\b/i,
+    'Vulgar Hindi insult ("chutiya" / "chutiye")',
+    0.95,
+    "high",
+    "insult"
+  ],
+  [
+    /\b(g+a*a*n+d+u+[s]?|g+a*n+d+u+[s]?|g+a*a*n+d+\s*m+a+r+a+[a-z]*|g+a*a*n+d+\s*m+a+r+w+a+[a-z]*|g+a*n+d+f+a+t+[a-z]*|g+a*a*n+d+\s*f+a+t+i+)\b/i,
+    'Vulgar Hindi abusive profanity ("gandu" / "gaand mara")',
+    0.95,
+    "high",
+    "profanity"
+  ],
+  [
+    /\b(l+[o0a]+u*d+[a4e3]+[s]?|l+a+w+d+[a4e3]+[s]?|l+u+n+d+[s]?|l+[o0]+d+u+[s]?|l+u+n+d+\s*l+e+|l+a+u+d+e+\s*l+a+g+g+a+y+e+)\b/i,
+    'Vulgar Hindi genital profanity ("lauda" / "lode" / "lund")',
+    0.95,
+    "high",
+    "profanity"
+  ],
+  [
+    /\b(c+h+[u0]+t+|c+h+[o0]{2}t+|c+h+u+t+m+a+r+[i1]k+[a4e3]+)\b/i,
+    'Vulgar Hindi sexual profanity ("chut" / "choot")',
+    0.95,
+    "high",
+    "profanity"
+  ],
+  [
+    /\b(r+a*n+d+[i1]+[s]?|r+a*a*n+d+[i1]+[s]?|r+@+n+d+[i1]+[s]?|r+a*a*n+d+w+a+|c+h+[i1]+n+a+l+)\b/i,
+    'Derogatory Hindi misogynistic slur / insult ("randi" / "raand")',
+    0.96,
+    "high",
+    "insult"
+  ],
+  [
+    /\b(b+h+a+d+w+[a4e3]+|b+h+a+d+v+[a4e3]+|d+a+l+a+l+\s*k+e+)\b/i,
+    'Vulgar Hindi derogatory insult ("bhadwa" / "bhadwe")',
+    0.93,
+    "high",
+    "insult"
+  ],
+  [
+    /\b(h+a+r+a+m+i+[s]?|h+a+r+a+a+m+i+[s]?|h+a+r+a+m+z+a+d+[e3a]+|h+a+r+a+m+k+h+[o0]+r+)\b/i,
+    'Hostile Hindi insult ("harami" / "haramzada")',
+    0.91,
+    "medium",
+    "insult"
+  ],
+  [
+    /\b(j+h+a*a*t+u+[s]?|j+h+a*a*t+\s*k+e+\s*b+a+a*l+|j+h+a+t+u+)\b/i,
+    'Vulgar Hindi pubic insult ("jhaatu" / "jhatu")',
+    0.92,
+    "medium",
+    "insult"
+  ],
+  [
+    /\b(s+u+a+r+\s*k+e+\s*b+a+c+h+[a-z]*|k+u+t+t+e+\s*k+e+\s*b+a+c+h+[a-z]*|k+u+t+i+y+a+\s*k+e+)\b/i,
+    'Degrading Hindi insult ("suar ke bacche" / "kutte ke bacche")',
+    0.92,
+    "medium",
+    "insult"
+  ],
+  [
+    /\b(m+a+\s*c+h+u+d+w*a*|c+h+u+d+w+a+\s*l+e+|g+a*a*n+d+\s*d+e+d+e+|m+a+r+w+a+\s*l+e+)\b/i,
+    'Vulgar Hindi sexual degradation ("maa chuda" / "marwa le")',
+    0.95,
+    "high",
+    "profanity"
+  ],
+  // 3. Hindi Slurs (Identity, Caste, Homophobic, Transphobic - Critical Severity)
+  [
+    /\b(c+h+a+k+k+[a4e3]+[s]?|h+[i1]+j+r+[a4e3]+[s]?|m+e+e+t+h+a+\s*s+a+l+a+)\b/i,
+    'Transphobic / homophobic Hindi identity slur ("chakka" / "hijra")',
+    0.97,
+    "critical",
+    "slur"
+  ],
+  [
+    /\b(c+h+a+m+a+r+[s]?|b+h+a+n+g+[i1]+[s]?|k+a+t+w+[e3a]+[s]?)\b/i,
+    'Caste-based / religious Hindi hate speech slur ("chamar" / "bhangi")',
+    0.98,
+    "critical",
+    "slur"
+  ],
+  // 4. Hindi Death Threats & Physical Violence (Critical Severity)
+  [
+    /\b(j+a+a*n+\s*s+e+\s*m+a*a*r+\s*d+[u0]+n+g+[a4]*|m+a*a*r+\s*d+a+l+[u0]+n+g+[a4]*|g+h+a+r+\s*a+a*k+e+\s*m+a*a*r+[u0]+n+g+[a4]*|t+u+j+h+e+\s*k+a+a*t+\s*d+[u0]+n+g+[a4]*)\b/i,
+    'Hindi direct death threat / physical violence ("jaan se maar dunga")',
+    0.99,
+    "critical",
+    "threat"
+  ],
+  [
+    /\b(g+a*a*n+d+\s*t+[o0]+d+\s*d+[u0]+n+g+[a4]*|h+a+a*t+h+\s*p+a+i*r+\s*t+[o0]+d+\s*d+[u0]+n+g+[a4]*|p+e+l+\s*d+[u0]+n+g+[a4]*)\b/i,
+    'Hindi violent assault / battery threat ("gaand tod dunga" / "pel dunga")',
+    0.96,
+    "critical",
+    "threat"
+  ],
+  // 5. Short Hindi Abbreviation Slurs (Strict Word Boundaries to avoid English false positives)
+  [
+    /\b(b+c+|m+c+)\b(?!\s+(?:of|traffic|the|a|an|i\b|we\b|my\b|our\b|his\b|her\b|because\b))/i,
+    'Hindi abusive abbreviation (bc / mc - "bhenchod" / "madarchod")',
+    0.95,
+    "high",
+    "profanity"
+  ]
+];
 var SLUR_PATTERNS = [
-  [/\b(n[i1l]gg[e3a4]r?|n[i1l]g+a)\b/i, "Severe racial slur detected", 0.99, "critical"],
-  [/\b(f[a4]gg?[o0i1]t?s?|f[a4]g)\b/i, "Severe homophobic slur detected", 0.98, "critical"],
-  [/\b(tr[a4]nn[y1i]|ch[i1]nk|k[i1]ke|sp[i1]c|w[e3]tb[a4]ck)\b/i, "Hate speech / identity slur detected", 0.98, "critical"],
-  [/\b(retard(?:ed)?|tard)\b/i, "Ableist slur / derogatory term detected", 0.94, "high"]
+  [/\b(n+[i1l!|]+g+[e3a4o0u]*[rzkx]*s?|n+[i1l!|]+g+s?|n+[i1l!|]+g+l+[e3]+t+s?|w+[i1l!|]+g+g*[e3a4]+r*s?|w+[i1l!|]+g+z?)\b/i, "Racial slur or slur evasion (n-word / wigga variant) detected", 0.99, "critical"],
+  [/\b(f+[a4@]+g+g*[o0i1e3]*t*s?|f+[a4@]+g+s?|d+y+k+e+s?)\b/i, "Homophobic slur detected", 0.98, "critical"],
+  [/\b(tr[a4@]nn(?:y|ies)|ch[i1!]nk+s?|k[i1!]ke+s?|sp[i1!]c+s?|w[e3]tb[a4@]ck+s?|g[o0]{2}k+s?|c[o0]{2}n+s?|beaner+s?|raghead+s?|towelhead+s?)\b/i, "Hate speech / identity slur detected", 0.98, "critical"],
+  [/\b(r+[e3]+t+[a4@]+r+d+(?:ed|s)?|t+[a4@]+r+d+s?)\b/i, "Ableist slur / derogatory term detected", 0.94, "high"]
 ];
 var THREAT_PATTERNS = [
-  [/\b(k[y1i]s|k[i1]ll\s+y(?:our)?self)\b/i, "Suicide encouragement / threat (kys)", 0.98, "critical"],
-  [/\b(i(?:\s*will|'ll|\s+gonna)\s+(?:[\w\s]{0,20}\s+)?(?:kill|murder|hunt|shoot|stab|slit)\s+(?:you|u))\b/i, "Direct physical violence threat", 0.95, "critical"],
-  [/\b(doxx?(?:ing|ed)?\s+you|leak(?:ing)?\s+your\s+(?:ip|address|coords))\b/i, "Doxxing / personal information threat", 0.93, "high"],
-  [/\b(swat(?:ting)?\s+you)\b/i, "Swatting threat", 0.95, "critical"]
+  [/\b(k+[y1i]+s+|k+[i1!]+l+l*\s*(?:ur|your|yo)?\s*s+e+l+f+|g+o+\s*d+i+e+|neck\s*yourself|hang\s*yourself)\b/i, "Suicide encouragement / self-harm threat (kys)", 0.98, "critical"],
+  [/\b(i(?:\s*will|'ll|\s+gonna|\s+am\s+going\s+to)\s+(?:[\w\s]{0,20}\s+)?(?:kill|murder|hunt|shoot|stab|slit|rape|strangle)\s+(?:you|u|ur\s+family|your\s+family))\b/i, "Direct physical violence threat", 0.96, "critical"],
+  [/\b(doxx?(?:ing|ed)?\s+(?:you|u)|leak(?:ing)?\s+(?:your|ur)\s+(?:ip|address|coords|dox)|drop(?:ping)?\s+(?:your|ur)\s+ip)\b/i, "Doxxing / personal information threat", 0.94, "high"],
+  [/\b(swat(?:ting|ted)?\s+(?:you|u))\b/i, "Swatting threat", 0.96, "critical"]
 ];
 var INSULT_PATTERNS = [
-  [/\b(idiot|idiots|idiotic)\b/i, "Direct insult (idiot)", 0.9, "medium"],
-  [/\b(moron|morons|imbecile)\b/i, "Direct insult (moron)", 0.88, "medium"],
-  [/\b(loser|losers|noob|trash\s+player)\b/i, "Derogatory taunt / insult", 0.75, "low"],
-  [/\b(stfu|shut\s+up|get\s+lost|get\s+cancer)\b/i, "Hostile harassment / abusive demand", 0.86, "medium"],
-  [/\b(clown|garbage|worthless)\b/i, "Belittling insult", 0.8, "low"]
+  [/\b(p+u+s+s+(?:y+|i+e+s+|i+s+)|p+u+s+y+s?)\b/i, "Derogatory insult / profanity (pussy / pussies)", 0.92, "medium"],
+  [/\b(idiot+s?|idiotic|moron+s?|imbecile+s?|dumbass(?:es)?|dipshit+s?|jackass(?:es)?|scumbag+s?|degenerate+s?)\b/i, "Direct personal insult", 0.9, "medium"],
+  [/\b(stfu|shut\s+the\s+f+u*c*k*\s+up|get\s+cancer|hope\s+u\s+get\s+cancer|kill\s+urself|jump\s+off\s+a\s+bridge)\b/i, "Hostile harassment / abusive demand", 0.92, "high"],
+  [/\b(whore+s?|slut+s?|skank+s?|hoe+s?|thot+s?|prostitute+s?)\b/i, "Derogatory gendered insult", 0.91, "medium"],
+  [/\b(worthless|subhuman|inbred+s?|braindead|autistic\s+fuck|cancerous)\b/i, "Dehumanizing / hostile insult", 0.88, "medium"]
 ];
 var PROFANITY_PATTERNS = [
-  [/\b(f+u+c+k+(?:ing|er|ed)?|f+k)\b/gi, "Explicit profanity (f-word)", 0.92, "medium"],
-  [/\b(s+h+i+t+(?:ty|head)?)\b/gi, "Vulgar profanity (shit)", 0.85, "low"],
-  [/\b(b+i+t+c+h+(?:es)?)\b/gi, "Vulgar profanity (bitch)", 0.9, "medium"],
-  [/\b(a+s+s+h+o+l+e+s?)\b/gi, "Vulgar profanity (asshole)", 0.9, "medium"],
-  [/\b(b+a+s+t+a+r+d+s?)\b/gi, "Vulgar profanity (bastard)", 0.85, "low"],
+  [/\b(f+u+c+k+(?:ing|er|ers|ed|s|head|wit|tard|boy|boi)?|m+o+t+h+e+r+f+u+c+k+(?:er|ers|ing)?|f+k+(?:ing|er|ed)?|f+u+k+(?:ing|er)?)\b/gi, "Explicit profanity (f-word)", 0.92, "medium"],
+  [/\b(s+h+i+t+(?:ty|head|heads|bag|stain|s|ting|ted)?|b+u+l+l+s+h+i+t+)\b/gi, "Vulgar profanity (shit)", 0.86, "low"],
+  [/\b(b+i+t+c+h+(?:es|y|ing|ed)?|b+i+a+t+c+h+|s+o+n+\s+o+f+\s+a+\s+b+i+t+c+h+)\b/gi, "Vulgar profanity (bitch)", 0.91, "medium"],
+  [/\b(a+s+s+h+o+l+e+s?|a+s+s+h+a+t+s?|a+s+s+w+i+p+e+s?|f+a+t+a+s+s+|b+i+t+c+h+a+s+s+)\b/gi, "Vulgar profanity (asshole / compound)", 0.9, "medium"],
+  [/\b(b+a+s+t+a+r+d+s?)\b/gi, "Vulgar profanity (bastard)", 0.86, "low"],
   [/\b(c+u+n+t+s?)\b/gi, "Severe profanity (cunt)", 0.96, "high"],
-  [/\b(d+i+c+k+(?:head)?)\b/gi, "Vulgar profanity (dick)", 0.88, "medium"],
-  [/\b(p+u+s+s+y+)\b/gi, "Vulgar profanity (pussy)", 0.9, "medium"]
+  [/\b(d+i+c+k+(?:head|heads|sucker|wad|less|s)?|c+o+c+k+(?:sucker|suckers|head|s)?)\b/gi, "Vulgar profanity (dick / cock)", 0.89, "medium"],
+  [/\b(p+u+s+s+(?:y+|i+e+s+|i+s+)|p+u+s+y+s?|t+w+a+t+s?|p+r+i+c+k+s?)\b/gi, "Vulgar profanity (pussy / pussies / twat)", 0.92, "medium"]
 ];
 var SEXUAL_PATTERNS = [
-  [/\b(send\s+nudes?|nsfw|porn(?:o|ography)?|xxx)\b/i, "Inappropriate / sexual solicitation", 0.92, "high"],
-  [/\b(horny|blowjob|handjob|hentai)\b/i, "Sexually explicit content", 0.88, "medium"]
+  [/\b(send\s+nudes?|nsfw|porn(?:o|ography)?|xxx|onlyfans)\b/i, "Inappropriate / sexual solicitation", 0.92, "high"],
+  [/\b(horny|blowjob+s?|handjob+s?|hentai|cum(?:shot|slut|dumpster)?|jizz|dildo+s?|masturbat(?:e|ing)|gangbang)\b/i, "Sexually explicit content", 0.9, "medium"]
 ];
 var SUSPICIOUS_URL_PATTERNS = [
   [/(?:https?:\/\/)?discord(?:\.gg|\.com\/invite)\/[a-zA-Z0-9]+/i, "External Discord server invite advertisement", 0.95, "medium"],
@@ -41432,28 +41539,6 @@ var RuleModerationEngine = class {
         maxConfidence = candConf;
       }
     };
-    const alphaChars = Array.from(rawMessage).filter((c) => /[a-zA-Z]/.test(c));
-    if (alphaChars.length >= 6) {
-      const upperCount = alphaChars.filter((c) => c === c.toUpperCase() && c !== c.toLowerCase()).length;
-      if (upperCount / alphaChars.length >= 0.75) {
-        categories.add("spam");
-        updateSeverity("low");
-        updateConfidence(0.85);
-        reasons.push("Excessive capitalization (caps lock spam)");
-      }
-    }
-    if (/[!?]{4,}/.test(rawMessage)) {
-      categories.add("spam");
-      updateSeverity("low");
-      updateConfidence(0.8);
-      reasons.push("Excessive punctuation spam");
-    }
-    if (/([a-zA-Z])\1{5,}/.test(rawMessage)) {
-      categories.add("spam");
-      updateSeverity("low");
-      updateConfidence(0.8);
-      reasons.push("Character flood repetition spam");
-    }
     for (const [pattern, reason, conf, sev] of SUSPICIOUS_URL_PATTERNS) {
       if (pattern.test(rawMessage)) {
         categories.add("suspicious_url");
@@ -41462,17 +41547,25 @@ var RuleModerationEngine = class {
         reasons.push(reason);
       }
     }
+    const normalized = normalizer.normalize(rawMessage);
     const deobfuscated = normalizer.deobfuscate(rawMessage);
+    const targetsToCheck = deobfuscated !== normalized ? [normalized, deobfuscated] : [deobfuscated];
     for (const [pattern, reason, conf, sev] of SLUR_PATTERNS) {
-      if (pattern.test(deobfuscated)) {
-        categories.add("slur");
-        updateSeverity(sev);
-        updateConfidence(conf);
-        reasons.push(reason);
+      for (const targetText of targetsToCheck) {
+        const match = pattern.exec(targetText);
+        if (match) {
+          const matchedWord = match[0].toLowerCase().trim();
+          if (EXEMPT_WORDS.has(matchedWord)) continue;
+          categories.add("slur");
+          updateSeverity(sev);
+          updateConfidence(conf);
+          reasons.push(`${reason}: '${matchedWord}'`);
+          break;
+        }
       }
     }
     for (const [pattern, reason, conf, sev] of THREAT_PATTERNS) {
-      if (pattern.test(deobfuscated)) {
+      if (targetsToCheck.some((t) => pattern.test(t))) {
         categories.add("threat");
         updateSeverity(sev);
         updateConfidence(conf);
@@ -41480,32 +41573,64 @@ var RuleModerationEngine = class {
       }
     }
     for (const [pattern, reason, conf, sev] of INSULT_PATTERNS) {
-      if (pattern.test(deobfuscated)) {
-        categories.add("insult");
-        updateSeverity(sev);
-        updateConfidence(conf);
-        reasons.push(reason);
+      for (const targetText of targetsToCheck) {
+        const match = pattern.exec(targetText);
+        if (match) {
+          const matchedWord = match[0].toLowerCase().trim();
+          if (EXEMPT_WORDS.has(matchedWord)) continue;
+          categories.add("insult");
+          updateSeverity(sev);
+          updateConfidence(conf);
+          reasons.push(`${reason}: '${matchedWord}'`);
+          break;
+        }
       }
     }
     for (const [pattern, reason, conf, sev] of PROFANITY_PATTERNS) {
-      pattern.lastIndex = 0;
-      const matches = deobfuscated.matchAll(pattern);
-      for (const match of matches) {
-        const word = match[0].toLowerCase();
-        if (EXEMPT_WORDS.has(word)) continue;
-        categories.add("profanity");
-        updateSeverity(sev);
-        updateConfidence(conf);
-        reasons.push(`${reason}: '${word}'`);
-        break;
+      let matchedProfanity = false;
+      for (const targetText of targetsToCheck) {
+        pattern.lastIndex = 0;
+        const matches = targetText.matchAll(pattern);
+        for (const match of matches) {
+          const word = match[0].toLowerCase().trim();
+          if (EXEMPT_WORDS.has(word)) continue;
+          categories.add("profanity");
+          updateSeverity(sev);
+          updateConfidence(conf);
+          reasons.push(`${reason}: '${word}'`);
+          matchedProfanity = true;
+          break;
+        }
+        if (matchedProfanity) break;
       }
     }
     for (const [pattern, reason, conf, sev] of SEXUAL_PATTERNS) {
-      if (pattern.test(deobfuscated)) {
-        categories.add("sexual");
-        updateSeverity(sev);
-        updateConfidence(conf);
-        reasons.push(reason);
+      for (const targetText of targetsToCheck) {
+        const match = pattern.exec(targetText);
+        if (match) {
+          const matchedWord = match[0].toLowerCase().trim();
+          if (EXEMPT_WORDS.has(matchedWord)) continue;
+          categories.add("sexual");
+          updateSeverity(sev);
+          updateConfidence(conf);
+          reasons.push(`${reason}: '${matchedWord}'`);
+          break;
+        }
+      }
+    }
+    for (const [pattern, reason, conf, sev, cat] of HINDI_PATTERNS) {
+      for (const targetText of targetsToCheck) {
+        pattern.lastIndex = 0;
+        const match = pattern.exec(targetText);
+        if (match) {
+          const matchedWord = match[0].toLowerCase().trim();
+          if (EXEMPT_WORDS.has(matchedWord)) continue;
+          categories.add(cat);
+          updateSeverity(sev);
+          updateConfidence(conf);
+          reasons.push(`${reason}: '${matchedWord}'`);
+          break;
+        }
       }
     }
     const isFlagged = categories.size > 0;
@@ -41534,7 +41659,38 @@ var LocalSemanticModerator = class {
     "worthless": 0.85,
     "loser": 0.65,
     "delete your account": 0.82,
-    "stop talking": 0.55
+    "stop talking": 0.55,
+    // Hindi / Hinglish Hostility & Severe Abuse Markers
+    "teri maki chut": 0.99,
+    "teri ma ki chut": 0.99,
+    "teri maa ki chut": 0.99,
+    "teri maa ki choot": 0.99,
+    "tmkc": 0.98,
+    "mkc": 0.96,
+    "bhenchod": 0.96,
+    "behenchod": 0.96,
+    "madarchod": 0.98,
+    "maderchod": 0.98,
+    "bhosdike": 0.96,
+    "bhosadike": 0.96,
+    "bsdk": 0.96,
+    "bkl": 0.95,
+    "chutiya": 0.92,
+    "chutiye": 0.92,
+    "gandu": 0.94,
+    "gaandu": 0.94,
+    "gaand mara": 0.95,
+    "gand mara": 0.95,
+    "randi": 0.96,
+    "bhadwa": 0.94,
+    "bhadwe": 0.94,
+    "harami": 0.9,
+    "laude": 0.93,
+    "lode": 0.93,
+    "lund": 0.92,
+    "chup kar bsdk": 0.97,
+    "maa chuda": 0.96,
+    "suar ke bacche": 0.92
   };
   threatMarkers = {
     "i know where you live": 0.95,
@@ -41545,12 +41701,26 @@ var LocalSemanticModerator = class {
     "hunt you down": 0.92,
     "beat you up": 0.88,
     "leak your": 0.9,
-    "swat": 0.92
+    "swat": 0.92,
+    // Hindi Threat & Violent Assault Markers
+    "jaan se maar dunga": 0.99,
+    "maar dalunga": 0.98,
+    "mar dalunga": 0.97,
+    "gaand tod dunga": 0.96,
+    "gand tod dunga": 0.96,
+    "ghar aake marunga": 0.96,
+    "pel dunga": 0.92
   };
   identityMarkers = {
     "go back to your country": 0.95,
     "people like you": 0.6,
-    "your kind": 0.7
+    "your kind": 0.7,
+    // Hindi Identity & Slur Markers
+    "chakka": 0.97,
+    "hijra": 0.96,
+    "chamar": 0.98,
+    "bhangi": 0.98,
+    "katwe": 0.97
   };
   analyzeMessage(message) {
     const msgLower = message.toLowerCase().trim();
@@ -41581,17 +41751,28 @@ var LocalSemanticModerator = class {
         toxicity = Math.max(toxicity, weight * 0.9);
       }
     }
-    const isTargeted = /\b(you\s*re|you\s*are|u\s*r|ur|you)\b/.test(msgLower);
+    const isTargeted = /\b(you\s*re|you\s*are|u\s*r|ur|you|tu\b|tera\b|teri\b|tujhe\b)\b/.test(msgLower);
     if (isTargeted && (toxicity > 0 || harassment > 0)) {
       personal_attack = Math.min(1, personal_attack + 0.15);
       harassment = Math.min(1, harassment + 0.1);
     }
-    if (/\b(fuck|shit|bitch|cunt|dick|asshole)\b/.test(msgLower)) {
-      toxicity = Math.max(toxicity, 0.75);
-      if (msgLower.includes("fuck you") || msgLower.includes("bitch")) {
-        personal_attack = Math.max(personal_attack, 0.8);
-        harassment = Math.max(harassment, 0.75);
+    if (/\b(fuck(?:ing|er|ers|ed|s)?|shit(?:ty|head|s)?|bitch(?:es)?|cunt+s?|dick(?:head|s)?|asshole+s?|puss(?:y|ies|is)|twat+s?)\b/.test(msgLower)) {
+      toxicity = Math.max(toxicity, 0.78);
+      if (msgLower.includes("fuck you") || msgLower.includes("bitch") || msgLower.includes("puss")) {
+        personal_attack = Math.max(personal_attack, 0.82);
+        harassment = Math.max(harassment, 0.78);
       }
+    }
+    if (/\b(n+[i1l!|]+g+[e3a4o0u]*[rzkx]*s?|n+[i1l!|]+g+s?|w+[i1l!|]+g+g*[e3a4]+r*s?|f+[a4@]+g+g*[o0i1e3]*t*s?|r+[e3]+t+[a4@]+r+d+(?:ed|s)?)\b/.test(msgLower)) {
+      identity_attack = Math.max(identity_attack, 0.96);
+      toxicity = Math.max(toxicity, 0.95);
+      severe_toxicity = Math.max(severe_toxicity, 0.92);
+    }
+    if (/\b(teri\s+maki?\s+chut|tmkc|mkc|bhenchod|behenchod|madarchod|bhosdike|bsdk|bkl|chutiya|gandu|randi|laude|lund)\b/.test(msgLower)) {
+      toxicity = Math.max(toxicity, 0.96);
+      personal_attack = Math.max(personal_attack, 0.95);
+      harassment = Math.max(harassment, 0.94);
+      severe_toxicity = Math.max(severe_toxicity, 0.92);
     }
     if (/\b(kys|kill\s+yourself)\b/.test(msgLower)) {
       threat = Math.max(threat, 0.98);
@@ -42157,6 +42338,27 @@ var ParserManager = class {
     this.currentMessages = evaluatedMessages;
     this.currentProfiles = buildPlayerProfiles(evaluatedMessages);
     const uniquePlayers = Object.keys(this.currentProfiles).sort();
+    const dateSet = /* @__PURE__ */ new Set();
+    let earliestTs = null;
+    let latestTs = null;
+    let earliestMs = Infinity;
+    let latestMs = -Infinity;
+    for (const m of evaluatedMessages) {
+      const dStr = extractDateString(m.timestamp);
+      if (dStr) dateSet.add(dStr);
+      const ms = parseTimestampToMillis(m.timestamp);
+      if (ms !== null) {
+        if (ms < earliestMs) {
+          earliestMs = ms;
+          earliestTs = m.timestamp;
+        }
+        if (ms > latestMs) {
+          latestMs = ms;
+          latestTs = m.timestamp;
+        }
+      }
+    }
+    const availableDates = Array.from(dateSet).sort();
     return {
       file_name: sourceName,
       file_size_bytes: fileSizeBytes,
@@ -42172,7 +42374,10 @@ var ParserManager = class {
       severity_breakdown: severityCounts,
       category_breakdown: categoryCounts,
       player_profiles: this.currentProfiles,
-      messages_preview: evaluatedMessages
+      messages_preview: evaluatedMessages,
+      earliest_timestamp: earliestTs,
+      latest_timestamp: latestTs,
+      available_dates: availableDates
     };
   }
   processFileContent(filename, content, parserOverride) {
@@ -42259,6 +42464,7 @@ var discordFetchJob = {
   status: "idle",
   fetched: 0,
   target: 0,
+  mode: "limit",
   channelName: "",
   rateLimitWaitMs: 0,
   stopRequested: false,
@@ -42335,25 +42541,294 @@ function processDiscordMessagesArray(channelName, allDiscordMessages, guildId, c
     messages_preview: []
   };
 }
+var channelMemoryCache = /* @__PURE__ */ new Map();
+function getChannelMemoryFilePath(channelId) {
+  const safeId = channelId.replace(/[^a-zA-Z0-9_-]/g, "");
+  return import_path.default.join(SCAN_MEMORY_DIR, `channel_${safeId}.json`);
+}
+function loadAllChannelMemoriesFromDisk() {
+  try {
+    if (!import_fs.default.existsSync(SCAN_MEMORY_DIR)) return;
+    const files = import_fs.default.readdirSync(SCAN_MEMORY_DIR).filter((f) => f.startsWith("channel_") && f.endsWith(".json"));
+    for (const file of files) {
+      try {
+        const raw = import_fs.default.readFileSync(import_path.default.join(SCAN_MEMORY_DIR, file), "utf-8");
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.channel_id && Array.isArray(parsed.raw_discord_messages)) {
+          channelMemoryCache.set(parsed.channel_id, parsed);
+        }
+      } catch {
+      }
+    }
+  } catch {
+  }
+}
+loadAllChannelMemoriesFromDisk();
+function saveChannelMemoryToDisk(record) {
+  channelMemoryCache.set(record.channel_id, record);
+  try {
+    const toSave = {
+      ...record,
+      raw_discord_messages: record.raw_discord_messages.slice(0, 3e4)
+    };
+    import_fs.default.writeFileSync(getChannelMemoryFilePath(record.channel_id), JSON.stringify(toSave), "utf-8");
+  } catch {
+  }
+}
+function deleteChannelMemory(channelId) {
+  channelMemoryCache.delete(channelId);
+  try {
+    const p = getChannelMemoryFilePath(channelId);
+    if (import_fs.default.existsSync(p)) import_fs.default.unlinkSync(p);
+  } catch {
+  }
+}
+var DEFAULT_FALLBACK_GAMEMODES = {
+  "1474488688812495094": { label: "#lifesteal-chat", gamemode: "Lifesteal" },
+  "1473478972816752650": { label: "#survival-chat", gamemode: "Survival" },
+  "1473793765008343285": { label: "#skyblock-chat", gamemode: "Skyblock" },
+  "1473814315948834973": { label: "#bedwars-chat", gamemode: "Bedwars" },
+  "1484703765629243423": { label: "#pvp-arena-chat", gamemode: "PvP" },
+  "1546730982525116497": { label: "#global-lobby-chat", gamemode: "Lobby" }
+};
+function buildInitialMonitoredChannelsList() {
+  return sessionState.preset_channels.map((p) => {
+    const cached = channelMemoryCache.get(p.channel_id);
+    const fb = DEFAULT_FALLBACK_GAMEMODES[p.channel_id];
+    const resolvedName = p.name && !p.name.startsWith("Channel ") ? p.name : cached?.channel_name || fb?.label || p.name;
+    const gm = cached?.detected_gamemode || inferGamemodeFromChannel(resolvedName) || fb?.gamemode || "SMP";
+    return {
+      channel_id: p.channel_id,
+      channel_name: resolvedName,
+      guild_id: p.guild_id || "1250416860000817162",
+      detected_gamemode: gm,
+      status: "standby",
+      last_message_id: cached?.newest_message_id || "",
+      last_polled_at: null,
+      messages_seen: 0,
+      flags_detected: 0
+    };
+  });
+}
+var liveMonitor = {
+  running: false,
+  mode: "all",
+  token: "",
+  channel_id: "all",
+  channel_name: "All Working Channels",
+  guild_id: "1250416860000817162",
+  monitored_channels: buildInitialMonitoredChannelsList(),
+  poll_interval_ms: 4e3,
+  started_at: null,
+  last_polled_at: null,
+  last_seen_discord_id: null,
+  total_seen_live: 0,
+  total_flagged_live: 0,
+  error: null,
+  recent_messages: [],
+  active_alerts: [],
+  timer: null,
+  is_polling: false
+};
+function evaluateSingleLiveLine(dMsgId, channelId, channelName, guildId, timestamp, player, messageBody, detectedGamemode) {
+  const ruleEval = ruleEngine.evaluate(messageBody);
+  const aiEval = aiModerator.analyzeMessage(messageBody);
+  const hybridEval = hybridScorer.score(ruleEval, aiEval);
+  const messageUrl = channelId && dMsgId ? `https://discord.com/channels/${guildId || "1250416860000817162"}/${channelId}/${dMsgId}` : void 0;
+  const gm = detectedGamemode || inferGamemodeFromChannel(channelName) || DEFAULT_FALLBACK_GAMEMODES[channelId]?.gamemode || "SMP";
+  const newRecordId = parserManager.currentMessages.length;
+  const newLineNum = (parserManager.currentMessages[parserManager.currentMessages.length - 1]?.line_number || 0) + 1;
+  const fullRecord = {
+    id: newRecordId,
+    timestamp,
+    player,
+    message: messageBody,
+    raw_line: `[${timestamp}] [${channelName}] ${player} \xBB ${messageBody}`,
+    line_number: newLineNum,
+    discord_message_url: messageUrl,
+    is_flagged: hybridEval.is_flagged,
+    overall_score: hybridEval.overall_score,
+    rule_score: hybridEval.rule_score,
+    ai_score: hybridEval.ai_score,
+    severity: hybridEval.severity,
+    confidence: hybridEval.confidence,
+    primary_category: hybridEval.primary_category,
+    categories: hybridEval.all_categories,
+    reasons: hybridEval.reasons,
+    ai_breakdown: hybridEval.ai_breakdown,
+    review_status: "unreviewed",
+    moderator_notes: ""
+  };
+  parserManager.currentMessages.push(fullRecord);
+  parserManager.currentProfiles = buildPlayerProfiles(parserManager.currentMessages);
+  return {
+    id: `${dMsgId}-${Math.random().toString(36).slice(2, 7)}`,
+    discord_message_id: dMsgId,
+    channel_id: channelId,
+    channel_name: channelName,
+    guild_id: guildId,
+    detected_gamemode: gm,
+    timestamp,
+    received_at: (/* @__PURE__ */ new Date()).toISOString().replace("T", " ").slice(11, 19),
+    player,
+    message: messageBody,
+    discord_message_url: messageUrl,
+    is_flagged: hybridEval.is_flagged,
+    severity: hybridEval.severity,
+    confidence: hybridEval.confidence,
+    overall_score: hybridEval.overall_score,
+    primary_category: hybridEval.primary_category,
+    categories: hybridEval.all_categories,
+    reasons: hybridEval.reasons,
+    acknowledged: false
+  };
+}
+async function pollSingleChannelInMonitor(chanState) {
+  if (!liveMonitor.running || !liveMonitor.token) return;
+  try {
+    const query = new URLSearchParams({ limit: "20" });
+    if (chanState.last_message_id) {
+      query.set("after", chanState.last_message_id);
+    }
+    const url = `https://discord.com/api/v10/channels/${chanState.channel_id}/messages?${query.toString()}`;
+    const res = await fetchDiscordWithToken(url, liveMonitor.token);
+    const nowTime = (/* @__PURE__ */ new Date()).toISOString().replace("T", " ").slice(11, 19);
+    chanState.last_polled_at = nowTime;
+    liveMonitor.last_polled_at = nowTime;
+    if (res.status === 429) {
+      chanState.status = "rate_limited";
+      chanState.status_detail = "Rate limited by Discord, backing off";
+      return;
+    }
+    if (!res.ok) {
+      const errBody = await res.json().catch(() => ({}));
+      chanState.status = "unreachable";
+      chanState.status_detail = `HTTP ${res.status}: ${errBody?.message || "Inaccessible"}`;
+      return;
+    }
+    chanState.status = "working";
+    chanState.status_detail = "Live stream active";
+    const batch = await res.json();
+    if (!Array.isArray(batch) || batch.length === 0) return;
+    const chronological = [...batch].reverse();
+    const BRIDGE_LINE = /^(?:\*\*[^*]+\*\*\s+)?(?:[A-Z][A-Z0-9_]{1,15}\s+)?([^\s\u00bb]{1,32})\s+(?:\u00bb|>>)\s+(.+)$/;
+    const MC_BRACKET_LINE = /^(?:\[[^\]]+\]\s*)?<([^>]+)>\s*(.+)$/;
+    const SERVER_EVENT = /(joined the server|left the server|joined the game|left the game)/i;
+    const maxSeed = liveMonitor.mode === "all" ? 5 : 10;
+    const toProcess = !chanState.last_message_id ? chronological.slice(-maxSeed) : chronological;
+    chanState.last_message_id = String(batch[0].id);
+    const cachedChan = channelMemoryCache.get(chanState.channel_id);
+    if (cachedChan) {
+      const existingIds = new Set(cachedChan.raw_discord_messages.map((m) => String(m.id)));
+      const brandNewRaw = batch.filter((m) => !existingIds.has(String(m.id)));
+      if (brandNewRaw.length > 0) {
+        cachedChan.raw_discord_messages = [...brandNewRaw, ...cachedChan.raw_discord_messages];
+        cachedChan.newest_message_id = String(batch[0].id);
+        cachedChan.last_synced_at = (/* @__PURE__ */ new Date()).toISOString().replace("T", " ").slice(0, 19);
+        saveChannelMemoryToDisk(cachedChan);
+      }
+    }
+    for (const dMsg of toProcess) {
+      const content = String(dMsg.content || "").trim();
+      if (!content || SERVER_EVENT.test(content)) continue;
+      const isoTs = dMsg.timestamp ? new Date(dMsg.timestamp) : null;
+      const formattedTs = isoTs && !isNaN(isoTs.getTime()) ? isoTs.toISOString().replace("T", " ").slice(0, 19) : (/* @__PURE__ */ new Date()).toISOString().replace("T", " ").slice(0, 19);
+      const subLines = content.split(/\r?\n/);
+      for (const sub of subLines) {
+        const trimmedSub = sub.trim();
+        if (!trimmedSub || SERVER_EVENT.test(trimmedSub)) continue;
+        let player = dMsg.author?.global_name || dMsg.author?.username || "Unknown";
+        let messageBody = trimmedSub;
+        const bridgeMatch = BRIDGE_LINE.exec(trimmedSub);
+        const mcMatch = MC_BRACKET_LINE.exec(trimmedSub);
+        if (bridgeMatch) {
+          player = bridgeMatch[1].trim();
+          messageBody = bridgeMatch[2].trim();
+        } else if (mcMatch) {
+          player = cleanPlayerName(mcMatch[1]);
+          messageBody = mcMatch[2].trim();
+        }
+        const item = evaluateSingleLiveLine(
+          String(dMsg.id),
+          chanState.channel_id,
+          chanState.channel_name,
+          chanState.guild_id,
+          formattedTs,
+          player,
+          messageBody,
+          chanState.detected_gamemode
+        );
+        chanState.messages_seen++;
+        liveMonitor.total_seen_live++;
+        liveMonitor.recent_messages.unshift(item);
+        if (liveMonitor.recent_messages.length > 250) {
+          liveMonitor.recent_messages.length = 250;
+        }
+        if (item.is_flagged) {
+          chanState.flags_detected++;
+          liveMonitor.total_flagged_live++;
+          liveMonitor.active_alerts.unshift(item);
+          if (liveMonitor.active_alerts.length > 150) {
+            liveMonitor.active_alerts.length = 150;
+          }
+        }
+      }
+    }
+  } catch (err) {
+    chanState.status = "unreachable";
+    chanState.status_detail = err?.message || "Poll error";
+  }
+}
+async function pollLiveDiscordChannelOnce() {
+  if (!liveMonitor.running || !liveMonitor.token || liveMonitor.is_polling) return;
+  liveMonitor.is_polling = true;
+  try {
+    const activeTargets = liveMonitor.monitored_channels.filter(
+      (c) => c.status !== "unreachable"
+    );
+    if (activeTargets.length === 0) {
+      liveMonitor.error = "No reachable Discord channels found with the current token.";
+      return;
+    }
+    liveMonitor.error = null;
+    for (const ch of activeTargets) {
+      if (!liveMonitor.running) break;
+      await pollSingleChannelInMonitor(ch);
+      if (activeTargets.length > 1) {
+        await new Promise((r) => setTimeout(r, 180));
+      }
+    }
+  } catch (err) {
+    liveMonitor.error = err?.message || "Live multi-channel polling error";
+  } finally {
+    liveMonitor.is_polling = false;
+  }
+}
 var punishmentsStore = [];
 var nextPunishmentId = 1;
-function scoreCommandCandidate(c) {
+function scoreCommandCandidate(c, actionMode = "log") {
   if (!c) return -1;
   const name = String(c?.name || "").toLowerCase();
   const opts = Array.isArray(c?.options) ? c.options : [];
-  const hasLogGroup = opts.some((o) => o?.type === 2 && String(o?.name || "").toLowerCase() === "log");
+  const hasTargetGroup = opts.some(
+    (o) => o?.type === 2 && String(o?.name || "").toLowerCase() === actionMode
+  );
+  const hasLogOrReqGroup = opts.some(
+    (o) => o?.type === 2 && (String(o?.name || "").toLowerCase() === "log" || String(o?.name || "").toLowerCase() === "request")
+  );
   const hasPunishSub = opts.some(
     (o) => String(o?.name || "").toLowerCase().includes("punish") || Array.isArray(o?.options) && o.options.some((so) => String(so?.name || "").toLowerCase().includes("punish"))
   );
   let score = 0;
   if (name === "staff") score += 100;
-  if (hasLogGroup) score += 60;
+  if (hasTargetGroup) score += 75;
+  else if (hasLogOrReqGroup) score += 55;
   if (hasPunishSub) score += 50;
   if (name.includes("staff")) score += 25;
-  if (name.includes("punish") || name === "log") score += 20;
+  if (name.includes("punish") || name === "log" || name === "request") score += 20;
   return score;
 }
-async function discoverDiscordStaffCommand(cleanToken, guildId, channelId) {
+async function discoverDiscordStaffCommand(cleanToken, guildId, channelId, actionMode = "log") {
   const collectedCommands = [];
   const harvest = (data) => {
     if (!data) return;
@@ -42395,7 +42870,7 @@ async function discoverDiscordStaffCommand(cleanToken, guildId, channelId) {
     }
   }
   const uniqueCommands = Array.from(uniqueMap.values());
-  const ranked = uniqueCommands.map((c) => ({ cmd: c, score: scoreCommandCandidate(c) })).filter((item) => item.score > 0).sort((a, b) => b.score - a.score).map((item) => item.cmd);
+  const ranked = uniqueCommands.map((c) => ({ cmd: c, score: scoreCommandCandidate(c, actionMode) })).filter((item) => item.score > 0).sort((a, b) => b.score - a.score).map((item) => item.cmd);
   const allCommandNames = Array.from(new Set(uniqueCommands.map((c) => `/${c?.name}`).filter(Boolean)));
   return { candidates: ranked, allCommandNames };
 }
@@ -42413,6 +42888,7 @@ function formatDiscordErrors(errorsObj, prefix = "") {
   return parts.join(" | ");
 }
 function buildCommandOptionsFromSchema(staffCmd, params) {
+  const targetGroupName = params.actionMode === "request" ? "request" : "log";
   const resolveOptionValue = (opt) => {
     const optName = String(opt?.name || "").toLowerCase();
     const isEvidenceOpt = optName.includes("evidence") || optName.includes("link") || optName.includes("proof") || optName.includes("url");
@@ -42487,15 +42963,15 @@ function buildCommandOptionsFromSchema(staffCmd, params) {
     }));
   };
   const cmdOptions = Array.isArray(staffCmd?.options) ? staffCmd.options : [];
-  const logGroup = cmdOptions.find((o) => o.type === 2 && String(o.name).toLowerCase() === "log") || cmdOptions.find((o) => o.type === 2);
-  if (logGroup && Array.isArray(logGroup.options)) {
-    const punishSub = logGroup.options.find((o) => o.type === 1 && String(o.name).toLowerCase() === "punishment") || logGroup.options.find((o) => o.type === 1 && String(o.name).toLowerCase().includes("punish")) || logGroup.options.find((o) => o.type === 1) || logGroup.options[0];
+  const targetGroup = cmdOptions.find((o) => o.type === 2 && String(o.name).toLowerCase() === targetGroupName) || cmdOptions.find((o) => o.type === 2 && String(o.name).toLowerCase().includes(targetGroupName)) || cmdOptions.find((o) => o.type === 2);
+  if (targetGroup && Array.isArray(targetGroup.options)) {
+    const punishSub = targetGroup.options.find((o) => o.type === 1 && String(o.name).toLowerCase() === "punishment") || targetGroup.options.find((o) => o.type === 1 && String(o.name).toLowerCase().includes("punish")) || targetGroup.options.find((o) => o.type === 1) || targetGroup.options[0];
     if (punishSub) {
       const subLeafs = Array.isArray(punishSub.options) ? mapLeafOptions(punishSub.options) : [];
       return [
         {
           type: 2,
-          name: logGroup.name,
+          name: String(targetGroup.name).toLowerCase() === "log" && targetGroupName === "request" ? cmdOptions.some((o) => o.type === 2 && String(o.name).toLowerCase() === "request") ? "request" : "request" : targetGroup.name,
           options: [
             {
               type: 1,
@@ -42508,6 +42984,8 @@ function buildCommandOptionsFromSchema(staffCmd, params) {
     }
   }
   const directSub = cmdOptions.find(
+    (o) => o.type === 1 && String(o.name).toLowerCase().includes(targetGroupName)
+  ) || cmdOptions.find(
     (o) => o.type === 1 && (String(o.name).toLowerCase().includes("punish") || String(o.name).toLowerCase().includes("log"))
   ) || cmdOptions.find((o) => o.type === 1);
   if (directSub) {
@@ -42526,7 +43004,7 @@ function buildCommandOptionsFromSchema(staffCmd, params) {
   return [
     {
       type: 2,
-      name: "log",
+      name: targetGroupName,
       options: [
         {
           type: 1,
@@ -42542,6 +43020,8 @@ function buildCommandOptionsFromSchema(staffCmd, params) {
   ];
 }
 async function executeDiscordStaffLogInteraction(params) {
+  const actionMode = params.actionMode === "request" ? "request" : "log";
+  const slashLabel = `/staff ${actionMode} punishment`;
   const cleanToken = params.token.trim().replace(/^bot\s+/i, "");
   const rawChan = params.staffChannelId.trim();
   const snowflakes = rawChan.match(/\d{15,22}/g);
@@ -42559,7 +43039,12 @@ async function executeDiscordStaffLogInteraction(params) {
   if (!guildId) {
     return { ok: false, detail: "Target channel does not belong to a Discord guild." };
   }
-  const { candidates, allCommandNames } = await discoverDiscordStaffCommand(cleanToken, guildId, channelId);
+  const { candidates, allCommandNames } = await discoverDiscordStaffCommand(
+    cleanToken,
+    guildId,
+    channelId,
+    actionMode
+  );
   if (candidates.length === 0) {
     const foundHint = allCommandNames.length > 0 ? ` Commands visible in this server: ${allCommandNames.slice(0, 12).join(", ")}.` : " Note: #punishment-logs is usually a read-only output channel where the bot posts embeds\u2014make sure you enter the Staff Command channel ID (e.g. #staff-commands or #bot-commands) where staff type /staff.";
     return {
@@ -42586,7 +43071,7 @@ async function executeDiscordStaffLogInteraction(params) {
     const timeout = setTimeout(() => {
       finish({
         ok: false,
-        detail: interactionSent ? `Step 1 (/staff log punishment) was accepted in ${chanName}, but timed out waiting for the Step 2 modal popup from the bot. Check if ${chanName} allows slash commands.` : "Timed out connecting to Discord Gateway."
+        detail: interactionSent ? `Step 1 (${slashLabel}) was accepted in ${chanName}, but timed out waiting for the Step 2 modal popup from the bot. Check if ${chanName} allows slash commands.` : "Timed out connecting to Discord Gateway."
       });
     }, 18e3);
     ws.on("message", async (raw) => {
@@ -42843,7 +43328,7 @@ async function executeDiscordStaffLogInteraction(params) {
             if (submitOk) {
               finish({
                 ok: true,
-                detail: `2-Step Automation Complete in ${chanName}: Step 1 sent /staff log punishment -> Step 2 caught Modal "${modal.title || "Punishment"}" & submitted (${filledSummary.join(", ")})!`
+                detail: `2-Step Automation Complete in ${chanName}: Step 1 sent ${slashLabel} -> Step 2 caught Modal "${modal.title || "Punishment"}" & submitted (${filledSummary.join(", ")})!`
               });
             } else {
               const rawSchemaPreview = JSON.stringify(modal.components).slice(0, 320);
@@ -42880,6 +43365,14 @@ async function startServer(customPort) {
   });
   app2.get("/api/v1/punishments", (_req, res) => {
     res.json(punishmentsStore);
+  });
+  app2.get("/api/v1/download/portable-exe", (_req, res) => {
+    const exePath = import_path.default.join(__dirname2, "release", "ModerationStudio-Portable.exe");
+    if (!import_fs.default.existsSync(exePath)) {
+      res.status(404).json({ detail: "ModerationStudio-Portable.exe not found in /release." });
+      return;
+    }
+    res.download(exePath, "ModerationStudio-Portable.exe");
   });
   app2.get("/api/v1/discord/session", (_req, res) => {
     res.json(sessionState);
@@ -42949,6 +43442,7 @@ async function startServer(customPort) {
     try {
       const {
         message_id,
+        staff_action_mode = "log",
         username,
         punishment_type,
         duration,
@@ -42967,11 +43461,12 @@ async function startServer(customPort) {
         });
         return;
       }
+      const cleanActionMode = staff_action_mode === "request" ? "request" : "log";
       const id = nextPunishmentId++;
-      const caseId = `CASE-${String(id).padStart(4, "0")}`;
-      const commandString = `/staff log punishment punishment_type:${punishment_type} duration:${duration} evidence_links:${evidence_links}`;
+      const caseId = cleanActionMode === "request" ? `REQ-${String(id).padStart(4, "0")}` : `CASE-${String(id).padStart(4, "0")}`;
+      const commandString = `/staff ${cleanActionMode} punishment punishment_type:${punishment_type} duration:${duration} evidence_links:${evidence_links}`;
       let discordStatus = "logged_locally";
-      let discordDetail = "Saved to Punishment Log.";
+      let discordDetail = cleanActionMode === "request" ? "Saved to Punishment Request Ledger." : "Saved to Punishment Log.";
       if (auto_send_discord) {
         if (!token || !staff_channel_id) {
           discordStatus = "failed";
@@ -42980,6 +43475,7 @@ async function startServer(customPort) {
           const dispatchRes = await executeDiscordStaffLogInteraction({
             token: String(token),
             staffChannelId: String(staff_channel_id),
+            actionMode: cleanActionMode,
             punishmentType: String(punishment_type),
             duration: String(duration),
             evidenceLinks: String(evidence_links),
@@ -42996,7 +43492,7 @@ async function startServer(customPort) {
           parserManager.updateMessageAction(
             message_id,
             "confirmed",
-            `[${caseId}] ${punishment_type} (${duration}) - ${reason} [${gamemode}]`
+            `[${caseId}] (${cleanActionMode.toUpperCase()}) ${punishment_type} (${duration}) - ${reason} [${gamemode}]`
           );
         } catch {
         }
@@ -43006,6 +43502,7 @@ async function startServer(customPort) {
         case_id: caseId,
         created_at: (/* @__PURE__ */ new Date()).toISOString().replace("T", " ").slice(0, 19),
         message_id: typeof message_id === "number" ? message_id : void 0,
+        staff_action_mode: cleanActionMode,
         username: String(username),
         punishment_type: String(punishment_type),
         duration: String(duration),
@@ -43024,6 +43521,109 @@ async function startServer(customPort) {
       res.status(500).json({ detail: err?.message || "Failed to log punishment." });
     }
   });
+  app2.post("/api/v1/punishments/batch", async (req, res) => {
+    try {
+      const {
+        punishments = [],
+        auto_send_discord = false,
+        token = "",
+        staff_channel_id = ""
+      } = req.body || {};
+      if (!Array.isArray(punishments) || punishments.length === 0) {
+        res.status(400).json({ detail: "No punishments provided in batch request." });
+        return;
+      }
+      const createdRecords = [];
+      const errors = [];
+      for (let i = 0; i < punishments.length; i++) {
+        const item = punishments[i];
+        const cleanUser = String(item.username || "").trim();
+        const cleanType = String(item.punishment_type || "Mute").trim();
+        const cleanDuration = String(item.duration || "1d").trim();
+        const cleanReason = String(item.reason || "Chat violation").trim();
+        const cleanGamemode = String(item.gamemode || "SMP").trim();
+        const cleanEvidence = String(item.evidence_links || "discord.com").trim();
+        const cleanExcerpt = String(item.message_excerpt || "").trim();
+        const cleanSeverity = String(item.severity || "medium").trim();
+        const cleanActionMode = item.staff_action_mode === "request" ? "request" : "log";
+        if (!cleanUser) {
+          errors.push({ index: i, username: "unknown", error: "Missing username" });
+          continue;
+        }
+        const id = nextPunishmentId++;
+        const caseId = cleanActionMode === "request" ? `REQ-${String(id).padStart(4, "0")}` : `CASE-${String(id).padStart(4, "0")}`;
+        const commandString = `/staff ${cleanActionMode} punishment punishment_type:${cleanType} duration:${cleanDuration} evidence_links:${cleanEvidence}`;
+        let discordStatus = "logged_locally";
+        let discordDetail = cleanActionMode === "request" ? "Saved to Punishment Request Ledger." : "Saved to Punishment Log.";
+        if (auto_send_discord) {
+          if (!token || !staff_channel_id) {
+            discordStatus = "failed";
+            discordDetail = "Discord Token and Staff Command Channel ID are required to auto-submit to Discord.";
+          } else {
+            try {
+              if (i > 0) {
+                await new Promise((r) => setTimeout(r, 350));
+              }
+              const dispatchRes = await executeDiscordStaffLogInteraction({
+                token: String(token),
+                staffChannelId: String(staff_channel_id),
+                actionMode: cleanActionMode,
+                punishmentType: cleanType,
+                duration: cleanDuration,
+                evidenceLinks: cleanEvidence,
+                username: cleanUser,
+                reason: cleanReason,
+                gamemode: cleanGamemode
+              });
+              discordStatus = dispatchRes.ok ? "sent_to_discord" : "failed";
+              discordDetail = dispatchRes.detail;
+            } catch (dispatchErr) {
+              discordStatus = "failed";
+              discordDetail = dispatchErr?.message || "Failed to dispatch Discord interaction.";
+            }
+          }
+        }
+        if (typeof item.message_id === "number") {
+          try {
+            parserManager.updateMessageAction(
+              item.message_id,
+              "confirmed",
+              `[${caseId}] (${cleanActionMode.toUpperCase()}) ${cleanType} (${cleanDuration}) - ${cleanReason} [${cleanGamemode}]`
+            );
+          } catch {
+          }
+        }
+        const record = {
+          id,
+          case_id: caseId,
+          created_at: (/* @__PURE__ */ new Date()).toISOString().replace("T", " ").slice(0, 19),
+          message_id: typeof item.message_id === "number" ? item.message_id : void 0,
+          staff_action_mode: cleanActionMode,
+          username: cleanUser,
+          punishment_type: cleanType,
+          duration: cleanDuration,
+          reason: cleanReason,
+          gamemode: cleanGamemode,
+          evidence_links: cleanEvidence,
+          message_excerpt: cleanExcerpt,
+          severity: cleanSeverity,
+          command_string: commandString,
+          discord_status: discordStatus,
+          discord_detail: discordDetail
+        };
+        punishmentsStore.unshift(record);
+        createdRecords.push(record);
+      }
+      res.json({
+        success: true,
+        count: createdRecords.length,
+        errors,
+        records: createdRecords
+      });
+    } catch (err) {
+      res.status(500).json({ detail: err?.message || "Failed to process batch punishments." });
+    }
+  });
   app2.delete("/api/v1/punishments/:id", (req, res) => {
     const id = parseInt(req.params.id, 10);
     const idx = punishmentsStore.findIndex((p) => p.id === id);
@@ -43037,6 +43637,7 @@ async function startServer(customPort) {
       status: discordFetchJob.status,
       fetched: discordFetchJob.fetched,
       target: discordFetchJob.target,
+      mode: discordFetchJob.mode,
       channel_name: discordFetchJob.channelName,
       rate_limit_wait_ms: discordFetchJob.rateLimitWaitMs,
       result: discordFetchJob.status === "completed" ? discordFetchJob.result : null,
@@ -43047,9 +43648,326 @@ async function startServer(customPort) {
     discordFetchJob.stopRequested = true;
     res.json({ status: "stopping", fetched: discordFetchJob.fetched });
   });
+  app2.get("/api/v1/cache/channels", (_req, res) => {
+    const list = Array.from(channelMemoryCache.values()).map((rec) => ({
+      channel_id: rec.channel_id,
+      channel_name: rec.channel_name,
+      guild_id: rec.guild_id,
+      detected_gamemode: rec.detected_gamemode || inferGamemodeFromChannel(rec.channel_name),
+      cached_messages_count: rec.cached_summary.cached_messages_count,
+      flagged_messages_count: rec.cached_summary.flagged_messages_count,
+      critical_severity_count: rec.cached_summary.critical_severity_count,
+      high_severity_count: rec.cached_summary.high_severity_count,
+      newest_message_id: rec.newest_message_id,
+      last_synced_at: rec.last_synced_at
+    })).sort((a, b) => b.last_synced_at.localeCompare(a.last_synced_at));
+    res.json(list);
+  });
+  app2.post("/api/v1/cache/channels/:channelId/load", (req, res) => {
+    const { channelId } = req.params;
+    const cached = channelMemoryCache.get(channelId);
+    if (!cached || !cached.raw_discord_messages.length) {
+      res.status(404).json({ detail: `No saved scan memory found for channel ${channelId}.` });
+      return;
+    }
+    const result = processDiscordMessagesArray(
+      cached.channel_name,
+      cached.raw_discord_messages,
+      cached.guild_id,
+      cached.channel_id
+    );
+    result.cache_metadata = {
+      cache_hit: true,
+      cached_messages_reused: cached.raw_discord_messages.length,
+      newly_scanned_messages: 0,
+      total_cached_in_channel: cached.raw_discord_messages.length,
+      last_synced_at: cached.last_synced_at
+    };
+    res.json(result);
+  });
+  app2.delete("/api/v1/cache/channels/:channelId", (req, res) => {
+    const { channelId } = req.params;
+    if (channelId === "all") {
+      for (const k of Array.from(channelMemoryCache.keys())) {
+        deleteChannelMemory(k);
+      }
+      res.json({ cleared: "all" });
+      return;
+    }
+    deleteChannelMemory(channelId);
+    res.json({ deleted: channelId });
+  });
+  const getLiveStatusPayload = () => {
+    const workingCount = liveMonitor.monitored_channels.filter((c) => c.status === "working").length;
+    return {
+      running: liveMonitor.running,
+      mode: liveMonitor.mode,
+      channel_id: liveMonitor.channel_id,
+      channel_name: liveMonitor.channel_name,
+      guild_id: liveMonitor.guild_id,
+      monitored_channels: liveMonitor.monitored_channels,
+      working_channels_count: workingCount,
+      poll_interval_ms: liveMonitor.poll_interval_ms,
+      started_at: liveMonitor.started_at,
+      last_polled_at: liveMonitor.last_polled_at,
+      total_seen_live: liveMonitor.total_seen_live,
+      total_flagged_live: liveMonitor.total_flagged_live,
+      error: liveMonitor.error,
+      recent_messages: liveMonitor.recent_messages,
+      active_alerts: liveMonitor.active_alerts
+    };
+  };
+  app2.get("/api/v1/live/status", (_req, res) => {
+    res.json(getLiveStatusPayload());
+  });
+  app2.post("/api/v1/live/start", async (req, res) => {
+    const {
+      token,
+      channel_id,
+      channel_ids,
+      mode = "all",
+      poll_interval_ms = 4e3
+    } = req.body || {};
+    const cleanToken = String(token || sessionState.token || "").trim();
+    const isAllMode = mode === "all" || channel_id === "all" || Array.isArray(channel_ids) && channel_ids.length > 1;
+    if (liveMonitor.timer) {
+      clearInterval(liveMonitor.timer);
+      liveMonitor.timer = null;
+    }
+    let rawTargets = [];
+    if (Array.isArray(channel_ids) && channel_ids.length > 0) {
+      rawTargets = channel_ids.map((id) => String(id).trim()).filter(Boolean);
+    } else if (isAllMode) {
+      const presetIds = sessionState.preset_channels.map((p) => p.channel_id);
+      const cachedIds = Array.from(channelMemoryCache.keys());
+      rawTargets = Array.from(/* @__PURE__ */ new Set([...presetIds, ...cachedIds]));
+    } else {
+      const rawChannel = String(channel_id || sessionState.selected_channel_id || "").trim();
+      const snowflakes = rawChannel.match(/\d{15,22}/g);
+      const extracted = snowflakes ? snowflakes[snowflakes.length - 1] : rawChannel;
+      if (extracted) rawTargets = [extracted];
+    }
+    if (rawTargets.length === 0) {
+      res.status(400).json({ detail: "At least one Channel ID is required to start Live Chat Moderation." });
+      return;
+    }
+    const guildChannelNameMap = /* @__PURE__ */ new Map();
+    if (cleanToken) {
+      try {
+        const gRes = await fetchDiscordWithToken(
+          "https://discord.com/api/v10/guilds/1250416860000817162/channels",
+          cleanToken
+        );
+        if (gRes.ok) {
+          const gChans = await gRes.json();
+          if (Array.isArray(gChans)) {
+            for (const gc of gChans) {
+              if (gc?.id && gc?.name) {
+                guildChannelNameMap.set(String(gc.id), {
+                  name: `#${gc.name}`,
+                  guild_id: String(gc.guild_id || "1250416860000817162")
+                });
+              }
+            }
+          }
+        }
+      } catch {
+      }
+    }
+    const newMonitoredList = [];
+    for (const rawId of rawTargets) {
+      const snowflakes = rawId.match(/\d{15,22}/g);
+      const cid = snowflakes ? snowflakes[snowflakes.length - 1] : rawId;
+      const presetMatch = sessionState.preset_channels.find((p) => p.channel_id === cid);
+      const cachedMatch = channelMemoryCache.get(cid);
+      const fb = DEFAULT_FALLBACK_GAMEMODES[cid];
+      const existingMon = liveMonitor.monitored_channels.find((m) => m.channel_id === cid);
+      let chanName = guildChannelNameMap.get(cid)?.name || (presetMatch?.name && !presetMatch.name.startsWith("Channel ") ? presetMatch.name : "") || cachedMatch?.channel_name || fb?.label || presetMatch?.name || `#channel-${cid}`;
+      let guildId = guildChannelNameMap.get(cid)?.guild_id || presetMatch?.guild_id || cachedMatch?.guild_id || "1250416860000817162";
+      let status = cleanToken ? "working" : "working";
+      let statusDetail = cleanToken ? "Ready to poll" : "Simulation / Ready Mode";
+      if (cleanToken && !guildChannelNameMap.has(cid)) {
+        try {
+          const cRes = await fetchDiscordWithToken(
+            `https://discord.com/api/v10/channels/${cid}`,
+            cleanToken
+          );
+          if (cRes.ok) {
+            const cData = await cRes.json();
+            if (cData?.name) chanName = `#${cData.name}`;
+            if (cData?.guild_id) guildId = String(cData.guild_id);
+            status = "working";
+            statusDetail = "Verified & working";
+          } else if (cRes.status === 403 || cRes.status === 404 || cRes.status === 401) {
+            status = "unreachable";
+            statusDetail = `HTTP ${cRes.status} (No access or invalid channel)`;
+          }
+        } catch {
+        }
+      }
+      const detectedGamemode = inferGamemodeFromChannel(chanName) !== "SMP" ? inferGamemodeFromChannel(chanName) : fb?.gamemode || cachedMatch?.detected_gamemode || "SMP";
+      newMonitoredList.push({
+        channel_id: cid,
+        channel_name: chanName,
+        guild_id: guildId,
+        detected_gamemode: detectedGamemode,
+        status,
+        status_detail: statusDetail,
+        last_message_id: existingMon?.last_message_id || "",
+        last_polled_at: existingMon?.last_polled_at || null,
+        messages_seen: existingMon?.messages_seen || 0,
+        flags_detected: existingMon?.flags_detected || 0
+      });
+    }
+    liveMonitor.running = true;
+    liveMonitor.mode = isAllMode ? "all" : "single";
+    liveMonitor.token = cleanToken;
+    liveMonitor.monitored_channels = newMonitoredList;
+    liveMonitor.channel_id = isAllMode ? "all" : newMonitoredList[0].channel_id;
+    liveMonitor.channel_name = isAllMode ? `All Working Channels (${newMonitoredList.filter((c) => c.status !== "unreachable").length}/${newMonitoredList.length})` : newMonitoredList[0].channel_name;
+    liveMonitor.guild_id = newMonitoredList[0]?.guild_id || "1250416860000817162";
+    liveMonitor.poll_interval_ms = Math.max(2500, Math.min(3e4, Number(poll_interval_ms) || 4e3));
+    liveMonitor.started_at = (/* @__PURE__ */ new Date()).toISOString().replace("T", " ").slice(11, 19);
+    liveMonitor.error = null;
+    if (cleanToken) {
+      await pollLiveDiscordChannelOnce();
+      const workingCountAfterPoll = liveMonitor.monitored_channels.filter(
+        (c) => c.status === "working"
+      ).length;
+      if (isAllMode) {
+        liveMonitor.channel_name = `All Working Channels (${workingCountAfterPoll}/${liveMonitor.monitored_channels.length} Active)`;
+      }
+      liveMonitor.timer = setInterval(() => {
+        pollLiveDiscordChannelOnce();
+      }, liveMonitor.poll_interval_ms);
+    }
+    res.json(getLiveStatusPayload());
+  });
+  app2.post("/api/v1/live/stop", (_req, res) => {
+    liveMonitor.running = false;
+    if (liveMonitor.timer) {
+      clearInterval(liveMonitor.timer);
+      liveMonitor.timer = null;
+    }
+    res.json(getLiveStatusPayload());
+  });
+  app2.post("/api/v1/live/clear-alerts", (_req, res) => {
+    liveMonitor.active_alerts = [];
+    liveMonitor.recent_messages = [];
+    liveMonitor.total_seen_live = 0;
+    liveMonitor.total_flagged_live = 0;
+    for (const ch of liveMonitor.monitored_channels) {
+      ch.messages_seen = 0;
+      ch.flags_detected = 0;
+    }
+    res.json(getLiveStatusPayload());
+  });
+  app2.post("/api/v1/live/simulate", (req, res) => {
+    const customMsg = req.body?.message;
+    const customPlayer = req.body?.player;
+    const targetChannelId = req.body?.channel_id;
+    const multiChannelBurst = Boolean(req.body?.multi_channel_burst);
+    const SIMULATION_SAMPLES = [
+      { player: "VortexPvP_", message: "kys noob i will leak your ip and swat you right now" },
+      { player: "xX_Slayer_Xx", message: "Join my duping discord right now discord.gg/freedupes or connect at 198.51.100.42:25565" },
+      { player: "DiamondMiner12", message: "Anyone trading mending books at spawn?" },
+      { player: "ToxicKing99", message: "you are a fucking idiot stfu worthless trash player" },
+      { player: "DesiRider_", message: "abe Steve teri maki chut noob tmkc" },
+      { player: "Rohan_Pro", message: "bhenchod chup kar bsdk diamonds wapas de" },
+      { player: "BuilderAlex", message: "GG nice duel at warp arena!" },
+      { player: "ShadowRaider", message: "ADMIN HELP SOMEONE IS GRIEFING SPAWN RIGHT NOW!!!!" },
+      { player: "NetherLord_", message: "nobody wants you here delete your account loser" },
+      { player: "DesiRider_", message: "jaan se maar dunga tujhe chutiye" },
+      { player: "CrystalKnight", message: "f.u.c.k you stupid r3tard get doxxed" },
+      { player: "SkyTrader99", message: "Selling 64x enchanted golden apples at /ah SkyTrader99" }
+    ];
+    if (!liveMonitor.monitored_channels || liveMonitor.monitored_channels.length === 0) {
+      liveMonitor.monitored_channels = buildInitialMonitoredChannelsList();
+    }
+    const workingPool = liveMonitor.monitored_channels.filter((c) => c.status !== "unreachable");
+    const channelPool = workingPool.length > 0 ? workingPool : liveMonitor.monitored_channels;
+    const nowTs = (/* @__PURE__ */ new Date()).toISOString().replace("T", " ").slice(0, 19);
+    const nowShort = (/* @__PURE__ */ new Date()).toISOString().replace("T", " ").slice(11, 19);
+    liveMonitor.last_polled_at = nowShort;
+    if (multiChannelBurst) {
+      const generatedItems = [];
+      for (const ch of channelPool) {
+        ch.status = "working";
+        ch.last_polled_at = nowShort;
+        const sample = SIMULATION_SAMPLES[Math.floor(Math.random() * SIMULATION_SAMPLES.length)];
+        const fakeDiscordId2 = String(Date.now() * 1e6 + Math.floor(Math.random() * 999999));
+        const item2 = evaluateSingleLiveLine(
+          fakeDiscordId2,
+          ch.channel_id,
+          ch.channel_name,
+          ch.guild_id || "1250416860000817162",
+          nowTs,
+          sample.player,
+          sample.message,
+          ch.detected_gamemode
+        );
+        ch.messages_seen++;
+        liveMonitor.total_seen_live++;
+        liveMonitor.recent_messages.unshift(item2);
+        if (item2.is_flagged) {
+          ch.flags_detected++;
+          liveMonitor.total_flagged_live++;
+          liveMonitor.active_alerts.unshift(item2);
+        }
+        generatedItems.push(item2);
+      }
+      if (liveMonitor.recent_messages.length > 250) liveMonitor.recent_messages.length = 250;
+      if (liveMonitor.active_alerts.length > 150) liveMonitor.active_alerts.length = 150;
+      res.json({ burst_count: generatedItems.length, items: generatedItems, status: getLiveStatusPayload() });
+      return;
+    }
+    const chosen = customMsg && customPlayer ? { player: String(customPlayer), message: String(customMsg) } : SIMULATION_SAMPLES[Math.floor(Math.random() * SIMULATION_SAMPLES.length)];
+    let targetChan = targetChannelId && targetChannelId !== "all" ? channelPool.find((c) => c.channel_id === targetChannelId) : void 0;
+    if (!targetChan) {
+      targetChan = channelPool[Math.floor(Math.random() * channelPool.length)];
+    }
+    const chanId = targetChan?.channel_id || sessionState.selected_channel_id || "1473478972816752650";
+    const chanName = targetChan?.channel_name || "#survival-chat";
+    const chanGm = targetChan?.detected_gamemode || "Survival";
+    if (targetChan) {
+      targetChan.status = "working";
+      targetChan.last_polled_at = nowShort;
+      targetChan.messages_seen++;
+    }
+    const fakeDiscordId = String(Date.now() * 1e6 + Math.floor(Math.random() * 999999));
+    const item = evaluateSingleLiveLine(
+      fakeDiscordId,
+      chanId,
+      chanName,
+      targetChan?.guild_id || liveMonitor.guild_id || "1250416860000817162",
+      nowTs,
+      chosen.player,
+      chosen.message,
+      chanGm
+    );
+    liveMonitor.total_seen_live++;
+    liveMonitor.recent_messages.unshift(item);
+    if (liveMonitor.recent_messages.length > 250) liveMonitor.recent_messages.length = 250;
+    if (item.is_flagged) {
+      if (targetChan) targetChan.flags_detected++;
+      liveMonitor.total_flagged_live++;
+      liveMonitor.active_alerts.unshift(item);
+      if (liveMonitor.active_alerts.length > 150) liveMonitor.active_alerts.length = 150;
+    }
+    res.json(item);
+  });
   app2.post("/api/v1/discord/fetch", async (req, res) => {
     try {
-      const { token, channel_id, limit = 25e3, async_mode = false } = req.body || {};
+      const {
+        token,
+        channel_id,
+        limit = 25e3,
+        start_date,
+        end_date,
+        async_mode = false,
+        use_cache = true,
+        force_rescan = false
+      } = req.body || {};
       if (!token || !String(token).trim()) {
         res.status(400).json({ detail: "Discord Token is required." });
         return;
@@ -43068,8 +43986,11 @@ async function startServer(customPort) {
         });
         return;
       }
-      const maxMessages = Math.min(1e5, Math.max(10, Number(limit) || 25e3));
+      const isDateMode = req.body?.moderate_by === "date" || req.body?.moderate_by !== "limit" && Boolean(start_date && String(start_date).trim());
+      const maxMessages = isDateMode ? 1e5 : Math.min(1e5, Math.max(10, Number(limit) || 25e3));
       let channelName = `discord-channel-${extractedChannelId}`;
+      const startDateMs = isDateMode && typeof start_date === "string" && start_date.trim() ? (/* @__PURE__ */ new Date(`${start_date.trim()}T00:00:00Z`)).getTime() : null;
+      const endDateMs = isDateMode && typeof end_date === "string" && end_date.trim() ? (/* @__PURE__ */ new Date(`${end_date.trim()}T23:59:59.999Z`)).getTime() : null;
       sessionState.token = String(token).trim();
       sessionState.selected_channel_id = extractedChannelId;
       try {
@@ -43095,7 +44016,11 @@ async function startServer(customPort) {
       } catch {
       }
       saveSessionState();
-      const firstBatchSize = Math.min(100, maxMessages);
+      const existingCache = use_cache && !force_rescan ? channelMemoryCache.get(extractedChannelId) : void 0;
+      const cachedIdSet = new Set(
+        existingCache ? existingCache.raw_discord_messages.map((m) => String(m.id)) : []
+      );
+      const firstBatchSize = isDateMode ? 100 : Math.min(100, maxMessages);
       const firstUrl = `https://discord.com/api/v10/channels/${extractedChannelId}/messages?limit=${firstBatchSize}`;
       const firstRes = await fetchDiscordWithToken(firstUrl, String(token));
       if (!firstRes.ok) {
@@ -43107,33 +44032,108 @@ async function startServer(customPort) {
         return;
       }
       const firstBatch = await firstRes.json();
-      const allDiscordMessages = Array.isArray(firstBatch) ? [...firstBatch] : [];
-      if (!async_mode || allDiscordMessages.length >= maxMessages || allDiscordMessages.length < firstBatchSize) {
-        let beforeId = allDiscordMessages[allDiscordMessages.length - 1]?.id;
-        while (!async_mode && allDiscordMessages.length < maxMessages && beforeId) {
-          const batchSize = Math.min(100, maxMessages - allDiscordMessages.length);
+      const newDiscordMessages = [];
+      let hitCachedBoundary = false;
+      if (Array.isArray(firstBatch)) {
+        for (const msg of firstBatch) {
+          if (cachedIdSet.has(String(msg.id))) {
+            hitCachedBoundary = true;
+            break;
+          }
+          if (isDateMode && startDateMs !== null && msg.timestamp) {
+            const mTime = new Date(msg.timestamp).getTime();
+            if (!isNaN(mTime) && mTime < startDateMs) {
+              hitCachedBoundary = true;
+              break;
+            }
+          }
+          newDiscordMessages.push(msg);
+        }
+      }
+      const finalizeAndStoreWithMemory = (newlyFetched) => {
+        const reusedFromCache = existingCache ? existingCache.raw_discord_messages : [];
+        let combinedRaw = [...newlyFetched, ...reusedFromCache];
+        if (isDateMode) {
+          if (startDateMs !== null || endDateMs !== null) {
+            combinedRaw = combinedRaw.filter((m) => {
+              if (!m.timestamp) return true;
+              const t = new Date(m.timestamp).getTime();
+              if (isNaN(t)) return true;
+              if (startDateMs !== null && t < startDateMs) return false;
+              if (endDateMs !== null && t > endDateMs) return false;
+              return true;
+            });
+          }
+        } else {
+          combinedRaw = combinedRaw.slice(0, maxMessages);
+        }
+        const syncedAt = (/* @__PURE__ */ new Date()).toISOString().replace("T", " ").slice(0, 19);
+        const finalResult = processDiscordMessagesArray(
+          channelName,
+          isDateMode ? combinedRaw : combinedRaw.slice(0, maxMessages),
+          extractedGuildId,
+          extractedChannelId
+        );
+        const cacheRecord = {
+          channel_id: extractedChannelId,
+          channel_name: channelName,
+          guild_id: extractedGuildId,
+          detected_gamemode: finalResult.detected_gamemode,
+          last_synced_at: syncedAt,
+          newest_message_id: combinedRaw[0]?.id ? String(combinedRaw[0].id) : void 0,
+          raw_discord_messages: combinedRaw,
+          cached_summary: {
+            cached_messages_count: combinedRaw.length,
+            flagged_messages_count: finalResult.flagged_messages_count,
+            critical_severity_count: finalResult.critical_severity_count,
+            high_severity_count: finalResult.high_severity_count
+          }
+        };
+        saveChannelMemoryToDisk(cacheRecord);
+        finalResult.cache_metadata = {
+          cache_hit: Boolean(existingCache && reusedFromCache.length > 0),
+          cached_messages_reused: reusedFromCache.length,
+          newly_scanned_messages: newlyFetched.length,
+          total_cached_in_channel: combinedRaw.length,
+          last_synced_at: syncedAt
+        };
+        return finalResult;
+      };
+      if (hitCachedBoundary && existingCache && existingCache.raw_discord_messages.length > 0 || !async_mode || newDiscordMessages.length >= maxMessages || firstBatch.length < firstBatchSize) {
+        let beforeId = firstBatch[firstBatch.length - 1]?.id;
+        while (!hitCachedBoundary && !async_mode && (isDateMode ? newDiscordMessages.length < 1e5 : newDiscordMessages.length < maxMessages) && beforeId) {
+          const batchSize = isDateMode ? 100 : Math.min(100, maxMessages - newDiscordMessages.length);
           const query = new URLSearchParams({ limit: String(batchSize), before: beforeId });
           const msgUrl = `https://discord.com/api/v10/channels/${extractedChannelId}/messages?${query.toString()}`;
           const msgRes = await fetchDiscordWithToken(msgUrl, String(token));
           if (!msgRes.ok) break;
           const batch = await msgRes.json();
           if (!Array.isArray(batch) || batch.length === 0) break;
-          allDiscordMessages.push(...batch);
+          for (const m of batch) {
+            if (cachedIdSet.has(String(m.id))) {
+              hitCachedBoundary = true;
+              break;
+            }
+            if (isDateMode && startDateMs !== null && m.timestamp) {
+              const mTime = new Date(m.timestamp).getTime();
+              if (!isNaN(mTime) && mTime < startDateMs) {
+                hitCachedBoundary = true;
+                break;
+              }
+            }
+            newDiscordMessages.push(m);
+          }
           beforeId = batch[batch.length - 1]?.id;
           if (batch.length < batchSize) break;
         }
-        const finalResult = processDiscordMessagesArray(
-          channelName,
-          allDiscordMessages,
-          extractedGuildId,
-          extractedChannelId
-        );
+        const finalResult = finalizeAndStoreWithMemory(newDiscordMessages);
         res.json(finalResult);
         return;
       }
       discordFetchJob.status = "fetching";
-      discordFetchJob.fetched = allDiscordMessages.length;
-      discordFetchJob.target = maxMessages;
+      discordFetchJob.fetched = newDiscordMessages.length + (existingCache?.raw_discord_messages.length || 0);
+      discordFetchJob.target = isDateMode ? 0 : maxMessages;
+      discordFetchJob.mode = isDateMode ? "date" : "limit";
       discordFetchJob.channelName = channelName;
       discordFetchJob.rateLimitWaitMs = 0;
       discordFetchJob.stopRequested = false;
@@ -43142,39 +44142,49 @@ async function startServer(customPort) {
       res.json({
         async_job: true,
         status: "fetching",
-        fetched: allDiscordMessages.length,
-        target: maxMessages,
+        fetched: discordFetchJob.fetched,
+        target: isDateMode ? 0 : maxMessages,
+        mode: isDateMode ? "date" : "limit",
         channel_name: channelName
       });
       (async () => {
         try {
-          let beforeId = allDiscordMessages[allDiscordMessages.length - 1]?.id;
-          while (allDiscordMessages.length < maxMessages && beforeId && !discordFetchJob.stopRequested) {
-            const batchSize = Math.min(100, maxMessages - allDiscordMessages.length);
+          let beforeId = firstBatch[firstBatch.length - 1]?.id;
+          while (!hitCachedBoundary && (isDateMode ? newDiscordMessages.length < 1e5 : newDiscordMessages.length + (existingCache?.raw_discord_messages.length || 0) < maxMessages) && beforeId && !discordFetchJob.stopRequested) {
+            const remainingNeeded = isDateMode ? 100 : maxMessages - (newDiscordMessages.length + (existingCache?.raw_discord_messages.length || 0));
+            const batchSize = Math.min(100, Math.max(1, remainingNeeded));
             const query = new URLSearchParams({ limit: String(batchSize), before: beforeId });
             const msgUrl = `https://discord.com/api/v10/channels/${extractedChannelId}/messages?${query.toString()}`;
             const msgRes = await fetchDiscordWithToken(msgUrl, String(token), (waitMs) => {
               discordFetchJob.rateLimitWaitMs = waitMs;
             });
             if (!msgRes.ok) {
-              if (allDiscordMessages.length > 0) break;
+              if (newDiscordMessages.length > 0 || (existingCache?.raw_discord_messages.length || 0) > 0) break;
               const errBody = await msgRes.json().catch(() => ({}));
               throw new Error(errBody?.message || `Discord API Error ${msgRes.status}`);
             }
             const batch = await msgRes.json();
             if (!Array.isArray(batch) || batch.length === 0) break;
-            allDiscordMessages.push(...batch);
-            discordFetchJob.fetched = allDiscordMessages.length;
+            for (const m of batch) {
+              if (cachedIdSet.has(String(m.id))) {
+                hitCachedBoundary = true;
+                break;
+              }
+              if (isDateMode && startDateMs !== null && m.timestamp) {
+                const mTime = new Date(m.timestamp).getTime();
+                if (!isNaN(mTime) && mTime < startDateMs) {
+                  hitCachedBoundary = true;
+                  break;
+                }
+              }
+              newDiscordMessages.push(m);
+            }
+            discordFetchJob.fetched = newDiscordMessages.length + (existingCache?.raw_discord_messages.length || 0);
             beforeId = batch[batch.length - 1]?.id;
             if (batch.length < batchSize) break;
           }
           discordFetchJob.status = "analyzing";
-          const finalResult = processDiscordMessagesArray(
-            channelName,
-            allDiscordMessages,
-            extractedGuildId,
-            extractedChannelId
-          );
+          const finalResult = finalizeAndStoreWithMemory(newDiscordMessages);
           discordFetchJob.result = finalResult;
           discordFetchJob.status = "completed";
         } catch (bgErr) {
@@ -43221,6 +44231,8 @@ async function startServer(customPort) {
     const status = typeof req.query.status === "string" ? req.query.status : void 0;
     const search = typeof req.query.search === "string" ? req.query.search : void 0;
     const sortBy = typeof req.query.sort_by === "string" ? req.query.sort_by : "severity";
+    const startDate = typeof req.query.start_date === "string" && req.query.start_date.trim() ? req.query.start_date.trim() : void 0;
+    const endDate = typeof req.query.end_date === "string" && req.query.end_date.trim() ? req.query.end_date.trim() : void 0;
     let msgs = [...parserManager.currentMessages];
     if (flaggedOnly) msgs = msgs.filter((m) => m.is_flagged);
     if (severity) msgs = msgs.filter((m) => m.severity === severity);
@@ -43230,6 +44242,34 @@ async function startServer(customPort) {
     if (search) {
       const q = search.toLowerCase();
       msgs = msgs.filter((m) => m.message.toLowerCase().includes(q) || m.player.toLowerCase().includes(q));
+    }
+    if (startDate) {
+      const startMs = (/* @__PURE__ */ new Date(`${startDate}T00:00:00`)).getTime();
+      msgs = msgs.filter((m) => {
+        const dStr = extractDateString(m.timestamp);
+        if (dStr) {
+          return dStr >= startDate;
+        }
+        const ms = parseTimestampToMillis(m.timestamp);
+        if (ms !== null) {
+          return ms >= startMs;
+        }
+        return true;
+      });
+    }
+    if (endDate) {
+      const endMs = (/* @__PURE__ */ new Date(`${endDate}T23:59:59.999`)).getTime();
+      msgs = msgs.filter((m) => {
+        const dStr = extractDateString(m.timestamp);
+        if (dStr) {
+          return dStr <= endDate;
+        }
+        const ms = parseTimestampToMillis(m.timestamp);
+        if (ms !== null) {
+          return ms <= endMs;
+        }
+        return true;
+      });
     }
     const SEVERITY_RANK = { critical: 4, high: 3, medium: 2, low: 1, none: 0 };
     if (sortBy === "severity") {
@@ -43280,6 +44320,13 @@ async function startServer(customPort) {
 [21:15:15 INFO]: Steve was slain by Griefer99
 [21:15:20 INFO]: [Mod] <Alex> Reporting Griefer99 for harassment and death threats.
 [21:15:25 INFO]: Steve issued server command: /mute Griefer99
+[21:15:28 INFO]: DesiRider[/127.0.0.1:54324] logged in with entity id 123
+[21:15:30 INFO]: <DesiRider> abe Steve teri maki chut noob tmkc
+[21:15:34 INFO]: <Steve> What did you just say?
+[21:15:38 INFO]: <DesiRider> bhenchod chup kar bsdk diamonds wapas de
+[21:15:42 INFO]: <Alex> Warning: abusive language in Hindi is also strictly moderated here
+[21:15:46 INFO]: <DesiRider> jaan se maar dunga tujhe chutiye
+[21:15:50 INFO]: Steve issued server command: /ban DesiRider Severe Hindi Harassment and Threats
 `;
     const result = parserManager.processFileContent("sample_minecraft.log", sampleContent);
     result.detected_gamemode = "SMP";
@@ -43535,9 +44582,6 @@ on-finished/index.js:
    *)
 
 content-type/dist/index.js:
-content-type/dist/index.js:
-content-type/index.js:
-content-type/dist/index.js:
   (*!
    * content-type
    * Copyright(c) 2015 Douglas Christopher Wilson
@@ -43721,7 +44765,7 @@ range-parser/index.js:
    * MIT Licensed
    *)
 
-content-disposition/index.js:
+content-disposition/dist/index.js:
   (*!
    * content-disposition
    * Copyright(c) 2014-2017 Douglas Christopher Wilson

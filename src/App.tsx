@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { Search, ChevronLeft, ChevronRight, ChevronDown, X } from 'lucide-react';
 import type {
   LogParseResponse,
@@ -23,6 +23,7 @@ import {
   convertLiveItemToMessageRecord,
 } from './components/LiveAndMemoryHub';
 import { BrandLogoMark } from './components/BrandLogoMark';
+import { Seg } from './components/Seg';
 import { BatchPunishmentModal } from './components/BatchPunishmentModal';
 
 const API_BASE_URL = '';
@@ -160,6 +161,104 @@ export const App: React.FC = () => {
       // ignore
     }
   }, [appearance]);
+
+  // Liquid Glass: highlights, rim light and magnetic pull follow the pointer;
+  // controls squash on press and jiggle back on release.
+  useEffect(() => {
+    const LIGHT =
+      '.btn,.btn-secondary,.btn-danger,.btn-ghost,.chip,.nav,.card,.group,.sourcebtn,.seg button,.queue,.sidebar,.case-actions,.player-card,.preview-container,.analytics-card,.stat-card,.row';
+    const MAGNETIC = '.btn,.btn-secondary,.btn-danger,.chip,.nav,.sourcebtn';
+    const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+    let raf = 0;
+    const onMove = (e: PointerEvent) => {
+      const start = (e.target as HTMLElement | null)?.closest?.(LIGHT) as HTMLElement | null;
+      if (!start) return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        let el: HTMLElement | null = start;
+        while (el) {
+          const r = el.getBoundingClientRect();
+          const x = e.clientX - r.left;
+          const y = e.clientY - r.top;
+          const dx = x - r.width / 2;
+          const dy = y - r.height / 2;
+          el.style.setProperty('--mx', `${x}px`);
+          el.style.setProperty('--my', `${y}px`);
+          el.style.setProperty('--ang', `${Math.round((Math.atan2(dy, dx) * 180) / Math.PI + 90)}deg`);
+          if (el.matches(MAGNETIC)) {
+            el.style.setProperty('--tx', `${clamp((dx / r.width) * 10, 4)}px`);
+            el.style.setProperty('--ty', `${clamp((dy / r.height) * 8, 3)}px`);
+          }
+          el = el.parentElement ? (el.parentElement.closest(LIGHT) as HTMLElement | null) : null;
+        }
+      });
+    };
+    const PRESS = '.btn,.btn-secondary,.btn-danger,.chip,.nav,.sourcebtn,.seg button';
+    let pressed: HTMLElement | null = null;
+    const onDown = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest?.(PRESS) as HTMLElement | null;
+      if (!el || (el as HTMLButtonElement).disabled) return;
+      pressed = el;
+      el.classList.remove('lg-jelly');
+      el.classList.add('lg-press');
+    };
+    const onUp = () => {
+      if (!pressed) return;
+      const el = pressed;
+      pressed = null;
+      el.classList.remove('lg-press');
+      void el.offsetWidth;
+      el.classList.add('lg-jelly');
+      el.addEventListener('animationend', () => el.classList.remove('lg-jelly'), { once: true });
+    };
+    document.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerdown', onDown, { passive: true });
+    document.addEventListener('pointerup', onUp, { passive: true });
+    document.addEventListener('pointercancel', onUp, { passive: true });
+    return () => {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointercancel', onUp);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // Glass transparency / blur (Settings > Appearance)
+  const [glassClarity, setGlassClarity] = useState<number>(() => {
+    try {
+      const v = Number(localStorage.getItem('modstudio_glass_clarity'));
+      return localStorage.getItem('modstudio_glass_clarity') !== null && Number.isFinite(v) ? v : 55;
+    } catch {
+      return 55;
+    }
+  });
+  const [glassBlur, setGlassBlur] = useState<number>(() => {
+    try {
+      const v = Number(localStorage.getItem('modstudio_glass_blur'));
+      return localStorage.getItem('modstudio_glass_blur') !== null && Number.isFinite(v) ? v : 45;
+    } catch {
+      return 45;
+    }
+  });
+  useEffect(() => {
+    const root = document.documentElement;
+    const t = glassClarity / 100;
+    const b = glassBlur / 100;
+    root.style.setProperty('--gk', String(2 - 1.85 * t));
+    root.style.setProperty('--gblur', `${Math.round(4 + b * 44)}px`);
+    root.style.setProperty('--gsat', String(1.4 + t * 0.8));
+    try {
+      localStorage.setItem('modstudio_glass_clarity', String(glassClarity));
+      localStorage.setItem('modstudio_glass_blur', String(glassBlur));
+    } catch {
+      // ignore
+    }
+  }, [glassClarity, glassBlur]);
+
+  // Sliding selection pill in the sidebar
+  const sidebarRef = useRef<HTMLElement>(null);
+  const [navPill, setNavPill] = useState<{ y: number; h: number } | null>(null);
 
   const showToast = useCallback((text: string) => {
     setToast(text);
@@ -1412,6 +1511,16 @@ export const App: React.FC = () => {
     selectedPlayer !== 'all' ||
     searchQuery.trim() !== '';
 
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = sidebarRef.current?.querySelector('.nav.on') as HTMLElement | null;
+      if (el) setNavPill({ y: el.offsetTop, h: el.offsetHeight });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [activeTab]);
+
   const NAV: { id: View; label: string }[] = [
     { id: 'dashboard', label: 'Review' },
     { id: 'live', label: 'Live' },
@@ -1698,14 +1807,16 @@ export const App: React.FC = () => {
             />
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <div className="seg" role="group" aria-label="Show" style={{ flex: 1 }}>
-              <button type="button" className={viewFilter === 'flagged' ? 'on' : ''} onClick={() => setViewFilter('flagged')}>
-                Flagged
-              </button>
-              <button type="button" className={viewFilter === 'all' ? 'on' : ''} onClick={() => setViewFilter('all')}>
-                All messages
-              </button>
-            </div>
+            <Seg<'flagged' | 'all'>
+              label="Show"
+              style={{ flex: 1 }}
+              value={viewFilter}
+              onChange={setViewFilter}
+              options={[
+                { value: 'flagged', label: 'Flagged' },
+                { value: 'all', label: 'All messages' },
+              ]}
+            />
           </div>
           <div className="chips">
             {['all', ...SEVERITY_ORDER].map((s) => (
@@ -2067,14 +2178,15 @@ export const App: React.FC = () => {
         <h2 className="group-title">Scan</h2>
         <div className="group">
           <div className="srow stack">
-            <div className="seg" role="group" aria-label="Scan scope">
-              <button type="button" className={scopeMode === 'limit' ? 'on' : ''} onClick={() => handleSelectLimitScope()}>
-                Latest messages
-              </button>
-              <button type="button" className={scopeMode === 'date' ? 'on' : ''} onClick={() => handleSelectDateScope()}>
-                Date range
-              </button>
-            </div>
+            <Seg<'limit' | 'date'>
+              label="Scan scope"
+              value={scopeMode}
+              onChange={(v) => (v === 'limit' ? handleSelectLimitScope() : handleSelectDateScope())}
+              options={[
+                { value: 'limit', label: 'Latest messages' },
+                { value: 'date', label: 'Date range' },
+              ]}
+            />
             {scopeMode === 'limit' ? (
               <select
                 className="field"
@@ -2214,12 +2326,63 @@ export const App: React.FC = () => {
         <div className="group">
           <div className="srow">
             <b>Appearance</b>
-            <div className="seg" role="group" aria-label="Appearance" style={{ width: 200 }}>
-              <button type="button" className={appearance === 'dark' ? 'on' : ''} onClick={() => setAppearance('dark')}>
-                Dark
+            <Seg<Appearance>
+              label="Appearance"
+              style={{ width: 200 }}
+              value={appearance}
+              onChange={setAppearance}
+              options={[
+                { value: 'dark', label: 'Dark' },
+                { value: 'light', label: 'Light' },
+              ]}
+            />
+          </div>
+          <div className="srow stack">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <label htmlFor="glass-clarity" style={{ fontWeight: 500 }}>
+                Glass transparency
+              </label>
+              <span className="muted num">{glassClarity}%</span>
+            </div>
+            <input
+              id="glass-clarity"
+              type="range"
+              min={0}
+              max={100}
+              value={glassClarity}
+              style={{ ['--fill' as string]: `${glassClarity}%` }}
+              onChange={(e) => setGlassClarity(Number(e.target.value))}
+            />
+            <div className="muted" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+              <span>Frosted</span>
+              <span>Clear</span>
+            </div>
+          </div>
+          <div className="srow stack">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <label htmlFor="glass-blur" style={{ fontWeight: 500 }}>
+                Blur
+              </label>
+              <span className="muted num">{glassBlur}%</span>
+            </div>
+            <input
+              id="glass-blur"
+              type="range"
+              min={0}
+              max={100}
+              value={glassBlur}
+              style={{ ['--fill' as string]: `${glassBlur}%` }}
+              onChange={(e) => setGlassBlur(Number(e.target.value))}
+            />
+            <div className="chips">
+              <button type="button" className="chip" onClick={() => { setGlassClarity(20); setGlassBlur(75); }}>
+                Frosted
               </button>
-              <button type="button" className={appearance === 'light' ? 'on' : ''} onClick={() => setAppearance('light')}>
-                Light
+              <button type="button" className="chip" onClick={() => { setGlassClarity(55); setGlassBlur(45); }}>
+                Balanced
+              </button>
+              <button type="button" className="chip" onClick={() => { setGlassClarity(90); setGlassBlur(25); }}>
+                Clear
               </button>
             </div>
           </div>
@@ -2388,7 +2551,14 @@ export const App: React.FC = () => {
         }}
       />
 
-      <nav className="sidebar glass" aria-label="Main">
+      <nav className="sidebar glass" aria-label="Main" ref={sidebarRef}>
+        {navPill && (
+          <span
+            className="nav-pill"
+            aria-hidden="true"
+            style={{ transform: `translateY(${navPill.y}px)`, height: navPill.h }}
+          />
+        )}
         <div className="brand">
           <BrandLogoMark size={30} />
           <span>Moderation Studio</span>

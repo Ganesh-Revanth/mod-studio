@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, ChevronUp, ChevronDown, Copy, Send, ExternalLink, Zap } from 'lucide-react';
 import type { MessageRecord, ContextAnalysisResult } from '../types';
+import { Seg } from './Seg';
 
 const LEET_PREVIEW_MAP: Record<string, string> = {
   '0': 'o',
@@ -318,21 +319,19 @@ export const CaseInspectorPanel: React.FC<CaseInspectorPanelProps> = ({
         <div className="card" id="punishment-autofill-panel">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
             <h3>Enforcement</h3>
-            <div className="seg" role="group" aria-label="Action type" style={{ minWidth: 220 }}>
-              <button type="button" className={!isRequestMode ? 'on' : ''} onClick={() => setStaffActionMode?.('log')}>
-                Log
-              </button>
-              <button
-                type="button"
-                className={isRequestMode ? 'on' : ''}
-                onClick={() => {
-                  setStaffActionMode?.('request');
-                  if (!punishmentDuration.trim()) setPunishmentDuration('Permanent');
-                }}
-              >
-                Request
-              </button>
-            </div>
+            <Seg<'log' | 'request'>
+              label="Action type"
+              style={{ minWidth: 220 }}
+              value={staffActionMode}
+              onChange={(v) => {
+                setStaffActionMode?.(v);
+                if (v === 'request' && !punishmentDuration.trim()) setPunishmentDuration('Permanent');
+              }}
+              options={[
+                { value: 'log', label: 'Log' },
+                { value: 'request', label: 'Request' },
+              ]}
+            />
           </div>
 
           <div style={{ marginTop: 14 }}>
